@@ -12,7 +12,7 @@ const Datos = (() => {
     return { id: k, d: deClave(k), cama, sube, seg, tot, dur, desp, bajo: b ? b[1] : 0, hbajo: b ? b[0] : 0, e: { id: k, piedras, seed, prof: Math.min(1, tot[3] / dur * 3.2), rem: Math.min(1, tot[2] / dur * 3), desp: Math.min(1, desp / 4) } };
   }
   function ejemplo() { // 30 noches inventadas, para la demostración
-    const rnd = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, D = { noches: {}, pasos: {}, pulso: {}, mov: {}, estres: {}, oxi: {}, vari: {}, temp: {}, ses: [], nota: {}, bat: 82, ult: Date.now() - 6e5, ejemplo: 1 };
+    const rnd = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, D = { noches: {}, pasos: {}, pulso: {}, mov: {}, estres: {}, oxi: {}, vari: {}, temp: {}, ses: [], nota: {}, des: {}, bat: 82, ult: Date.now() - 6e5, ejemplo: 1 };
     for (let n = 0; n < 30; n++) {
       const r = rnd(9001 + n * 773 + 17), d = dia(n), k = clave(d), fin = [0, 6].includes(d.getDay()), cama = Math.round(-25 + r() * 70 + (fin ? 45 : 0)), seg = []; let m = cama; const meta = n ? cama + Math.round(385 + r() * 110 + (fin ? 40 : 0)) : cama + 463;
       for (let c = 0; m < meta; c++) for (const [f, du] of [[1, 18 + r() * 22], [3, Math.max(6, 46 - c * 11 + r() * 12)], [1, 16 + r() * 16], [2, 10 + c * 7 + r() * 10], ...(r() < .42 ? [[0, 3 + r() * 9]] : [])]) { const x = Math.round(Math.min(du, meta - m)); if (x > 0) { seg.push([f, m, x]); m += x; } }
@@ -25,12 +25,14 @@ const Datos = (() => {
       const suelo = 36.15 + (luteal ? .33 : 0) + (r() - .5) * .16; D.temp[k] = Array.from({ length: 48 }, (_, i) => { const t = i * 30; return [t, +(suelo - (t < m ? 0 : .45) + (r() - .5) * .14).toFixed(2)]; }).filter(([t]) => t <= tope);
       if (n && n % 7 === 2) { for (let t = 1110; t < 1160; t += 10) { const p = D.pulso[k].find((q) => q[0] === t); if (p) p[1] = 128 + Math.round(r() * 14); } }
       D.nota[k] = [...(n % 7 === 2 ? ['deporte'] : []), ...(n % 9 === 4 ? ['alcohol'] : []), ...([3, 8, 12, 17, 21, 26].includes(n) ? ['cafe'] : [])];
+      if (n) D.des[k] = Math.max(1, Math.min(4, Math.round((m - cama - 330) / 60 + 1.4 + r() * 1.2)));
       D.oxi[k] = Array.from({ length: 24 }, (_, h) => (h * 60 <= tope ? 95 + Math.round(r() * 3) : 0));
     }
+    for (const n of [2, 7, 16, 20, 23]) D.nota[clave(dia(n))].push('cabeza');
     for (const k in D.nota) { const s = clave(new Date(deClave(k).getTime() + 1296e5)); if (!D.noches[s]) continue; if (D.nota[k].includes('alcohol')) { D.pulso[s] = D.pulso[s].map(([t, v]) => [t, t < 480 ? v + 7 : v]); D.vari[s] = D.vari[s].map(([t, v]) => [t, t < 480 ? v - 11 : v]); } if (D.nota[k].includes('cafe')) D.noches[s] = D.noches[s].slice(0, -2); }
     return D;
   }
-  const vacio = () => ({ noches: {}, pasos: {}, pulso: {}, mov: {}, estres: {}, oxi: {}, vari: {}, temp: {}, ses: [], nota: {}, bat: null, ult: 0 });
+  const vacio = () => ({ noches: {}, pasos: {}, pulso: {}, mov: {}, estres: {}, oxi: {}, vari: {}, temp: {}, ses: [], nota: {}, des: {}, bat: null, ult: 0 });
   return {
     media, clave, dia, deClave, min, ejemplo, vacio, hoy,
     junta(D, r) { // suma lo nuevo sin perder lo viejo
