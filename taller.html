@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Taller de cartas</title>
+<meta name="claude:search" content="Editor privado para escribir las cartas de la app Plata y sacarlas cifradas con una palabra secreta.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<style>
+@font-face{font-family:'Abril Fatface';src:url(f/abril.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Inter;src:url(f/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--bg:#FBF7F6;--card:#fff;--ink:#1C1411;--mut:#75605F;--ln:#E3D3D2;--v:#8E2A40;--b:#4A1421;color-scheme:light}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding-bottom:110px}
+main{max-width:620px;margin:auto;padding:0 18px}h1,h2{font-family:'Abril Fatface',Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance}h1{font-size:42px}h2{font-size:28px;margin:46px 0 6px}
+header{background:radial-gradient(120% 120% at 70% 0,#7a2238,#25090f 75%);color:#FBF1EF;padding:46px 18px 34px;margin-bottom:28px}header>div{max-width:584px;margin:auto}header p{color:#E3C9C8;margin-top:12px;max-width:46ch}
+.m{color:var(--mut);font-size:15px}label{display:block;font-weight:600;margin:18px 0 6px}
+input,textarea{width:100%;border:1px solid var(--ln);border-radius:14px;background:var(--card);color:inherit;padding:12px 14px;font:16px/1.4 Inter,sans-serif;min-height:48px}
+textarea{resize:none;overflow:hidden;font:400 20px/1.35 'Abril Fatface',Georgia,serif;border-radius:4px;padding:18px;box-shadow:0 6px 18px #4a14210f}textarea#sale{font:13px/1.4 ui-monospace,monospace;height:110px;overflow:auto;border-radius:14px;box-shadow:none}
+::placeholder{color:#8a7473;opacity:1}:focus-visible{outline:2px solid var(--v);outline-offset:2px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.it{margin-top:14px;position:relative}.it.par input{margin-bottom:8px;font-weight:600}.pre{display:flex;align-items:center;gap:8px;font-weight:600}.pre span{white-space:nowrap}
+.mas{margin-top:14px;min-height:46px;border:1px dashed var(--mut);background:none;border-radius:23px;padding:0 20px;font:600 15px Inter,sans-serif;color:var(--v)}.btn{width:100%;min-height:54px;border:0;border-radius:27px;background:var(--b);color:#fff;font:600 16px Inter,sans-serif;margin-top:16px}.btn[disabled]{opacity:.5}.ln{background:none;border:0;color:var(--v);font:600 15px Inter,sans-serif;min-height:46px;padding:0;text-decoration:underline;text-underline-offset:4px}
+#pie{position:fixed;inset:auto 0 0;background:#FBF7F6;border-top:1px solid var(--ln);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}#pie div{max-width:584px;margin:auto;display:flex;justify-content:space-between;gap:12px;font-size:15px}#pie a{color:var(--v);font-weight:600}
+#av{min-height:24px;margin-top:10px;font-weight:600}
+</style></head><body>
+<header><div><h1>Taller de cartas</h1><p>Lo que escribas aquí es lo que tu hermana leerá en Plata. Lo gris son ejemplos míos: si dejas un hueco vacío, esa carta no sale.</p></div></header>
+<main>
+<h2 style="margin-top:0">La primera</h2><p class="m">La lee en cuanto conecta el anillo. Es la importante.</p>
+<div class="it"><textarea id="estreno" rows="4" aria-label="Carta de estreno"></textarea></div>
+<label for="firma">Cómo firmas</label><input id="firma" maxlength="24" autocomplete="off">
+<h2>Una al día</h2><p class="m">Van rotando. Con catorce tiene dos semanas sin repetir.</p><div id="diarias"></div><button class="mas" data-n="diarias">Otra carta</button>
+<h2>Ábrela cuando…</h2><p class="m">Las abre ella cuando le hagan falta.</p><div id="cuando"></div><button class="mas" data-n="cuando">Otro momento</button>
+<h2>Las que abre el anillo</h2><p class="m">Aparecen solas cuando pasa de verdad.</p><div id="sorpresas"></div>
+<h2>En una fecha</h2><p class="m">Su cumpleaños, un examen, vuestro viaje. Ese día sustituye a la carta diaria.</p><div id="fechas"></div><button class="mas" data-n="fechas">Añadir una fecha</button>
+<h2 id="fin">Cerrarlas</h2><p class="m">La web será pública, así que las cartas viajan cifradas. Elige una frase que solo tenga sentido entre vosotras, de tres o cuatro palabras. Escríbesela en la tarjeta del regalo: es lo que abre la app.</p>
+<label for="pal">Frase secreta</label><input id="pal" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button class="btn" id="cierra">Cerrar las cartas</button><p id="av" role="status"></p>
+<div id="res" hidden><label for="sale">Tus cartas, cerradas</label><textarea id="sale" readonly></textarea><button class="btn" id="copia">Copiar</button><p class="m" style="margin-top:10px">Pégaselo a Claude en el chat, sin la frase. Guárdala tú: sin ella no se pueden abrir.</p></div>
+<h2>Seguir en otro aparato</h2><p class="m">El borrador se guarda solo en este navegador. Para continuar en otro, pega aquí las cartas cerradas y escribe arriba su frase.</p>
+<label for="entra">Cartas cerradas</label><input id="entra" autocomplete="off"><button class="ln" id="abre">Abrirlas para editar</button><p id="av2" role="status"></p>
+</main>
+<div id="pie"><div><span id="cu"></span><a href="#fin">Cerrarlas</a></div></div>
+<script src="cartas.js"></script><script src="cofre.js"></script>
+<script>
+const $ = (s) => document.querySelector(s), SO = { primera: 'Su primera noche con el anillo', ocho: 'Duerme todo lo que quería', diezmil: 'Diez mil pasos en un día', madrugon: 'Se levanta antes de las 6:30', siete: 'Siete noches seguidas', corta: 'Ha dormido poco', mes: 'Treinta noches', mar: 'Ha andado lo que hay de Madrid al mar (unos 355 km)' };
+let B; const nuevo = () => ({ firma: 'Eva', estreno: '', diarias: Array(7).fill(''), cuando: CARTAS.cuando.map((c) => [c[0], '']), sorpresas: {}, fechas: [['', '']] });
+try { B = JSON.parse(localStorage.getItem('taller-plata')); } catch { /* sin borrador */ } B = { ...nuevo(), ...(B || {}) };
+const guarda = () => { try { localStorage.setItem('taller-plata', JSON.stringify(B)); } catch { /* sin sitio */ } cuenta(); };
+const alto = (t) => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
+function caja(v, pista, nombre, f) { const t = document.createElement('textarea'); t.rows = 2; t.value = v; t.placeholder = pista; t.setAttribute('aria-label', nombre); t.oninput = () => { f(t.value); alto(t); guarda(); }; return t; }
+function campo(v, pista, nombre, f, tipo = 'text') { const i = document.createElement('input'); i.type = tipo; i.value = v; i.placeholder = pista; i.setAttribute('aria-label', nombre); i.autocomplete = 'off'; i.oninput = () => { f(i.value); guarda(); }; return i; }
+const it = (c, ...h) => { const d = document.createElement('div'); d.className = 'it ' + c; d.append(...h); return d; };
+function pinta() {
+  const e = $('#estreno'); e.value = B.estreno; e.placeholder = CARTAS.estreno; e.oninput = () => { B.estreno = e.value; alto(e); guarda(); }; const f = $('#firma'); f.value = B.firma; f.oninput = () => { B.firma = f.value; guarda(); };
+  $('#diarias').replaceChildren(...B.diarias.map((x, i) => it('', caja(x, CARTAS.diarias[i % CARTAS.diarias.length], 'Carta diaria ' + (i + 1), (v) => { B.diarias[i] = v; }))));
+  $('#cuando').replaceChildren(...B.cuando.map((x, i) => { const p = document.createElement('div'); p.className = 'pre'; const s = document.createElement('span'); s.textContent = 'Cuando'; p.append(s, campo(x[0], 'suspendas algo', 'Cuándo abrirla', (v) => { x[0] = v; })); return it('par', p, caja(x[1], (CARTAS.cuando[i] || ['', 'Escribe aquí…'])[1], 'Carta para cuando ' + x[0], (v) => { x[1] = v; })); }));
+  $('#sorpresas').replaceChildren(...Object.entries(SO).map(([k, t]) => { const l = document.createElement('label'); l.textContent = t; return it('', l, caja(B.sorpresas[k] || '', CARTAS.sorpresas[k], t, (v) => { B.sorpresas[k] = v; })); }));
+  $('#fechas').replaceChildren(...B.fechas.map((x) => it('par', campo(x[0], '', 'Fecha', (v) => { x[0] = v; }, 'date'), caja(x[1], 'Hoy cumples años y yo cumplo un año más siendo tu hermana.', 'Carta para esa fecha', (v) => { x[1] = v; }))));
+  document.querySelectorAll('textarea:not(#sale)').forEach((t) => { if (!t.value) { t.value = t.placeholder; alto(t); t.value = ''; } else alto(t); }); cuenta();
+}
+function limpio() { const s = (x) => (x || '').trim(); return { firma: s(B.firma) || 'Eva', estreno: s(B.estreno), diarias: B.diarias.map(s).filter(Boolean), cuando: B.cuando.map((c) => c.map(s)).filter((c) => c[0] && c[1]), sorpresas: Object.fromEntries(Object.entries(B.sorpresas).map(([k, v]) => [k, s(v)]).filter((x) => x[1])), fechas: B.fechas.filter((c) => c[0] && s(c[1])).map((c) => [c[0].slice(-5), s(c[1])]) }; }
+const total = (l) => (l.estreno ? 1 : 0) + l.diarias.length + l.cuando.length + Object.keys(l.sorpresas).length + l.fechas.length;
+function cuenta() { const n = total(limpio()); $('#cu').textContent = n ? `${n} ${n === 1 ? 'carta escrita' : 'cartas escritas'}` : 'Ninguna carta todavía'; }
+document.querySelectorAll('.mas').forEach((b) => { b.onclick = () => { const n = b.dataset.n; B[n].push(n === 'diarias' ? '' : ['', '']); guarda(); pinta(); $('#' + n).lastChild.querySelector('input,textarea').focus(); }; });
+$('#cierra').onclick = async () => {
+  const l = limpio(), p = $('#pal').value.trim(), a = $('#av'); $('#res').hidden = true;
+  if (!l.estreno) { a.textContent = 'Falta la primera carta, la que lee al conectar.'; return; } if (p.length < 12) { a.textContent = 'La frase es corta. Usa tres o cuatro palabras.'; return; }
+  a.textContent = 'Cerrando…'; $('#cierra').disabled = true; try { const c = await Cofre.cierra(l, p); await Cofre.abre(c, p); $('#sale').value = JSON.stringify(c); $('#res').hidden = false; a.textContent = `Listo: ${total(l)} cartas cerradas y comprobadas.`; } catch { a.textContent = 'No se han podido cerrar en este navegador. Prueba con Safari o Chrome.'; } $('#cierra').disabled = false;
+};
+$('#copia').onclick = async () => { const s = $('#sale'); try { await navigator.clipboard.writeText(s.value); } catch { s.select(); document.execCommand('copy'); } $('#copia').textContent = 'Copiado'; setTimeout(() => { $('#copia').textContent = 'Copiar'; }, 2500); };
+$('#abre').onclick = async () => { const a = $('#av2'); a.textContent = 'Abriendo…'; try { const l = await Cofre.abre(JSON.parse($('#entra').value), $('#pal').value); const y = new Date().getFullYear(); B = { ...nuevo(), ...l, fechas: l.fechas.map((f) => [y + '-' + f[0], f[1]]) }; guarda(); pinta(); a.textContent = 'Abiertas. Ya puedes seguir arriba.'; } catch { a.textContent = 'No se abren. Revisa la frase y que hayas pegado el texto entero.'; } };
+pinta(); document.fonts?.ready.then(() => document.querySelectorAll('textarea:not(#sale)').forEach((t) => { const v = t.value; if (!v) t.value = t.placeholder; alto(t); t.value = v; }));
+</script></body></html>
