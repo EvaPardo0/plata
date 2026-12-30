@@ -38,7 +38,7 @@ const Datos = (() => {
     junta(D, r) { // suma lo nuevo sin perder lo viejo
       r.noches.forEach((n) => { D.noches[n.dia] = n.seg; }); for (const k in r.pasos) { const v = D.pasos[k], s = (a) => a.reduce((x, y) => x + y, 0); if (!v || s(r.pasos[k]) >= s(v)) D.pasos[k] = r.pasos[k]; }
       for (const c of ['mov', 'estres', 'oxi', 'vari', 'temp']) { D[c] ||= {}; for (const k in r[c] || {}) if (!D[c][k] || r[c][k].filter(Boolean).length >= D[c][k].filter(Boolean).length) D[c][k] = r[c][k]; }
-      for (const k in r.pulso) if (!D.pulso[k] || r.pulso[k].length >= D.pulso[k].length) D.pulso[k] = r.pulso[k];
+      for (const k in r.pulso) { const v = new Set(r.pulso[k].map((x) => x[0])); D.pulso[k] = [...(D.pulso[k] || []).filter((x) => !v.has(x[0])), ...r.pulso[k]].sort((x, y) => x[0] - y[0]); } // lo medido a mano se queda
       const viejo = clave(dia(60)); for (const k in D.pulso) if (k < viejo) { const p = D.pulso[k]; D.pulso[k] = p.filter((_, i) => i % 6 === 0); } // aligera lo antiguo
       if (r.bat !== null) D.bat = r.bat; D.carga = r.carga; D.ult = Date.now(); return D;
     },
