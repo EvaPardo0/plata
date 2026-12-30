@@ -64,7 +64,11 @@ const Anillo = (() => {
 
   // ---- Conexión ----
   let disp = null, w1 = null, w2 = null, cola = Promise.resolve(), vivo = null, reloj = 0; const oye = new Set(), oye2 = new Set();
-  const manda = (c, p) => (c.writeValueWithoutResponse ? c.writeValueWithoutResponse(p) : c.writeValue(p));
+  // Diario técnico: qué se dijeron el móvil y el anillo. Vive en la memoria y solo sale si ella lo copia.
+  const DI = []; let t00 = Date.now(); const apunta = (x) => { DI.push(((Date.now() - t00) / 1000).toFixed(1) + ' ' + x); if (DI.length > 260) DI.splice(40, 20); }, hex = (p) => [...p].map((b) => b.toString(16).padStart(2, '0')).join('').replace(/(00)+$/, '..'), dice = (e) => `${e?.name || ''} ${e?.message || e}`.trim();
+  // Un solo envío a la vez: Android rechaza el segundo si el primero no ha acabado
+  let turno = Promise.resolve();
+  const manda = (c, p) => (turno = turno.catch(() => {}).then(async () => { for (let i = 0; ; i++) { if (!c || !conectado()) throw new Error('Se ha cortado la conexión'); try { apunta('> ' + hex(p)); return await (c.writeValueWithoutResponse ? c.writeValueWithoutResponse(p) : c.writeValue(p)); } catch (e) { apunta('! enviar: ' + dice(e)); if (i > 2 || !/progress|busy|unknown/i.test(e.message)) throw e; await espera(150 * (i + 1)); } } }));
   const bytes = (e) => { const v = e.target.value; return new Uint8Array(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength)); };
   // Pide y junta la respuesta. Acaba cuando fin() lo dice o cuando el anillo se calla.
   const pide = (orden, datos, fin, max = 9000, calla = 2200) => (cola = cola.catch(() => {}).then(() => new Promise((ok, mal) => {
@@ -85,7 +89,7 @@ const Anillo = (() => {
   let fiado = false;
   async function recuerda(nombre) {
     if (disp || !nombre || !navigator.bluetooth?.getDevices) return !!disp;
-    try { const l = await tope(navigator.bluetooth.getDevices(), 3000, 'sin respuesta'), d = l.find((x) => x.name === nombre); if (d && !disp) { disp = d; fiado = true; } } catch { /* este navegador no recuerda */ }
+    try { const l = await tope(navigator.bluetooth.getDevices(), 3000, 'sin respuesta'), d = l.find((x) => x.name === nombre); if (d && !disp) { disp = d; fiado = true; apunta('recordado ' + nombre); } } catch { /* este navegador no recuerda */ }
     return !!disp;
   }
   const asoma = (d) => (d.watchAdvertisements ? new Promise((ok) => { const c = new AbortController(), fin = () => { clearTimeout(t); c.abort(); ok(); }, t = setTimeout(fin, 6000); d.addEventListener('advertisementreceived', fin, { once: true }); d.watchAdvertisements({ signal: c.signal }).catch(fin); }) : Promise.resolve());
@@ -94,21 +98,22 @@ const Anillo = (() => {
     if (!navigator.bluetooth) throw Object.assign(new Error('Este navegador no puede hablar con el anillo'), { sin: 1 });
     if (!disp || todos) disp = await navigator.bluetooth.requestDevice(todos ? { acceptAllDevices: true, optionalServices: [S1, S2] } : { filters: [{ services: [S1] }, ...NOMBRES.map((namePrefix) => ({ namePrefix }))], optionalServices: [S1, S2] });
     if (todos) fiado = false;
-    disp.ongattserverdisconnected = () => { w1 = w2 = null; clearInterval(reloj); const f = vivo; vivo = null; f?.(0); };
+    apunta('conectar ' + (disp.name || '?') + (fiado ? ' (recordado)' : ''));
+    disp.ongattserverdisconnected = () => { apunta('! desconectado'); w1 = w2 = null; corta?.(); clearInterval(reloj); const f = vivo; vivo = null; f?.(0); };
     let g; if (fiado) { try { await asoma(disp); g = await tope(disp.gatt.connect(), 9000, 'lejos'); fiado = false; } catch { try { disp.gatt.disconnect(); } catch { /* ya estaba */ } disp = null; fiado = false; throw new Error('No veo tu anillo cerca'); } }
-    else for (let i = 0; ; i++) { try { g = await tope(disp.gatt.connect(), 15000, 'El anillo no contesta. Acércalo o tócalo un segundo con su estuche'); break; } catch (e) { if (i > 1 || /no contesta/.test(e.message)) { try { disp.gatt.disconnect(); } catch { /* ya estaba */ } throw e; } await espera(700); } }
+    else for (let i = 0; ; i++) { try { g = await tope(disp.gatt.connect(), 12000, 'El anillo no contesta. Sácalo del estuche, póntelo y acércalo al móvil'); break; } catch (e) { apunta(`! conectar ${i + 1}: ` + dice(e)); try { disp.gatt.disconnect(); } catch { /* ya estaba */ } if (i > 2 || (i && /no contesta/.test(e.message))) throw e; await espera([600, 1500, 3000][i]); } }
     let s; try { s = await g.getPrimaryService(S1); } catch { const n = disp.name || 'ese aparato'; disp.gatt.disconnect(); disp = null; throw new Error(`He encontrado ${n}, pero no habla mi idioma`); }
     w1 = await s.getCharacteristic(W1); const n1 = await s.getCharacteristic(N1); await n1.startNotifications();
-    n1.addEventListener('characteristicvaluechanged', (e) => { const p = bytes(e); if (p[0] === 0x69 && medio) { medio(p); return; } if (p[0] === 0x69 && vivo) { if (p[1] === 1 && !p[2] && p[3]) vivo(p[3]); return; } [...oye].forEach((h) => h(p)); });
-    try { const z = await g.getPrimaryService(S2); const c = await z.getCharacteristic(W2), n2 = await z.getCharacteristic(N2); await n2.startNotifications(); n2.addEventListener('characteristicvaluechanged', (e) => { const p = bytes(e); [...oye2].forEach((h) => h(p)); }); w2 = c; } catch { w2 = null; }
-    return disp.name || 'Anillo';
+    n1.addEventListener('characteristicvaluechanged', (e) => { const p = bytes(e); apunta('< ' + hex(p)); if (p[0] === 0x69 && medio) { medio(p); return; } if (p[0] === 0x69 && vivo) { if (p[1] === 1 && !p[2] && p[3]) vivo(p[3]); return; } [...oye].forEach((h) => h(p)); });
+    try { const z = await g.getPrimaryService(S2); const c = await z.getCharacteristic(W2), n2 = await z.getCharacteristic(N2); await n2.startNotifications(); n2.addEventListener('characteristicvaluechanged', (e) => { const p = bytes(e); apunta('<< ' + p.length + ' ' + hex(p.slice(0, 14))); [...oye2].forEach((h) => h(p)); }); w2 = c; } catch { w2 = null; }
+    apunta('listo' + (w2 ? '' : ', sin canal largo')); return disp.name || 'Anillo';
   }
   // Lee todo. avisa(paso, dato) va contando lo que hace; si una parte falla, sigue con las demás.
   async function sincroniza(avisa = () => {}, dias = 7, desde = '') { // «desde»: primer día de su dueña; lo anterior es de quien lo probó y no se lee
     const a = new Date(); if (desde) for (let d = 0; d < dias; d++) if (clave(medianoche(a, d)) <= desde) dias = d + 1;
-    const r = { noches: [], pasos: {}, pulso: {}, mov: {}, estres: {}, oxi: {}, vari: {}, temp: {}, bat: null, fallos: [] }, prueba = async (n, f) => { try { await f(); } catch (e) { if (!conectado()) throw new Error('Se ha cortado la conexión'); r.fallos.push(n); } };
+    const r = { noches: [], pasos: {}, pulso: {}, mov: {}, estres: {}, oxi: {}, vari: {}, temp: {}, bat: null, fallos: [] }, prueba = async (n, f) => { try { await f(); } catch (e) { if (!conectado()) throw new Error('Se ha cortado la conexión'); apunta(`! ${n}: ` + dice(e)); r.fallos.push(n); } };
     await prueba('hora', () => pide(1, [bcd(a.getFullYear() % 100), bcd(a.getMonth() + 1), bcd(a.getDate()), bcd(a.getHours()), bcd(a.getMinutes()), bcd(a.getSeconds()), 1], () => 1, 3000));
-    await prueba('batería', async () => { const [p] = await pide(3, [], () => 1, 4000); r.bat = Math.min(100, p[1]); r.carga = !!p[2]; avisa('bat', r.bat); });
+    await prueba('batería', async () => { const [p] = await pide(3, [], () => 1, 4000); r.bat = Math.min(100, p[1]); r.carga = !!p[2]; avisa('bat', r.bat, r.carga); });
     await prueba('ajuste de pulso', async () => { const [p] = await pide(0x16, [1], () => 1, 4000); if (p[2] !== 1 || p[3] !== 10) await pide(0x16, [2, 1, 10], () => 1, 4000); });
     await prueba('sueño', async () => { if (!w2) throw 0; r.noches = leeSueno(await pideGrande(0x27), a).filter((n) => n.dia > desde); avisa('noches', r.noches.length); });
     let n = 0; for (let d = 0; d < dias; d++) await prueba('pulso', async () => {
@@ -128,17 +133,19 @@ const Anillo = (() => {
     if (w2) await prueba('temperatura', async () => { const x = leeTemp(await pideGrande(0x25, 6000, true), a); let c = 0; for (const k in x) if (k > desde) { r.temp[k] = x[k]; avisa('temp', ++c); } });
     r.fallos = [...new Set(r.fallos)]; return r;
   }
-  async function enVivo(f) { await para(); vivo = f; await manda(w1, paquete(0x69, [1, 1])); reloj = setInterval(() => manda(w1, paquete(0x69, [1, 3])).catch(() => {}), 5000); }
-  let medio = null;
+  async function enVivo(f) { await para(); await cola.catch(() => {}); vivo = f; await manda(w1, paquete(0x69, [1, 1])); reloj = setInterval(() => manda(w1, paquete(0x69, [1, 3])).catch(() => {}), 5000); }
+  let medio = null, corta = null, suelto = false;
+  const olvida = () => { try { disp?.gatt?.disconnect(); } catch { /* ya estaba */ } disp = null; w1 = w2 = null; fiado = false; };
   // Una medida suelta: espera a que el valor se asiente y devuelve la mediana de las últimas lecturas (0 si el anillo no lo hace)
   async function mide(tipo, max = 25000, avisa = () => {}) {
-    await para(); const L = [], ok = { 1: [30, 220], 3: [70, 100], 8: [1, 100] }[tipo]; let fin; const espera2 = new Promise((q) => { fin = q; }), t = setTimeout(() => fin(), max);
-    medio = (p) => { if (p[1] !== tipo) return; if (p[2] && !L.length) return; if (p[3] >= ok[0] && p[3] <= ok[1]) { L.push(p[3]); avisa(p[3]); if (L.length >= (tipo === 1 ? 12 : 4)) fin(); } };
-    await manda(w1, paquete(0x69, [tipo, 1])); const k = setInterval(() => manda(w1, paquete(0x69, [tipo, 3])).catch(() => {}), 5000);
-    await espera2; clearTimeout(t); clearInterval(k); medio = null; await manda(w1, paquete(0x6a, [tipo, 0, 0])).catch(() => {}); const u = L.slice(-8).sort((x, y) => x - y); return u.length ? u[u.length >> 1] : 0;
+    await para(); await cola.catch(() => {}); suelto = false; let roto = false; const L = [], ok = { 1: [30, 220], 3: [70, 100], 8: [1, 100] }[tipo]; let fin; const espera2 = new Promise((q) => { fin = q; }), t = setTimeout(() => fin(), max); corta = () => { roto = true; fin(); };
+    medio = (p) => { if (p[1] !== tipo) return; if (p[2] && !L.length) { suelto = true; return; } if (p[3] >= ok[0] && p[3] <= ok[1]) { L.push(p[3]); avisa(p[3]); if (L.length >= (tipo === 1 ? 12 : 4)) fin(); } };
+    try { await manda(w1, paquete(0x69, [tipo, 1])); } catch (e) { clearTimeout(t); medio = corta = null; throw e; } const k = setInterval(() => manda(w1, paquete(0x69, [tipo, 3])).catch(() => {}), 5000);
+    await espera2; clearTimeout(t); clearInterval(k); medio = corta = null; if (roto && !L.length) throw new Error('Se ha cortado la conexión'); if (L.length) suelto = false; await manda(w1, paquete(0x6a, [tipo, 0, 0])).catch(() => {}); const u = L.slice(-8).sort((x, y) => x - y); return u.length ? u[u.length >> 1] : 0;
   }
   async function para() { clearInterval(reloj); if (vivo) { vivo = null; if (w1) await manda(w1, paquete(0x6a, [1, 0, 0])).catch(() => {}); } }
   const parpadea = () => manda(w1, paquete(0x10));
-  return { conecta, recuerda, conectado, sincroniza, mide, enVivo, para, parpadea, clave, _: { paquete, grande, crc, leePasos, leePulso, leeSueno, leeMov, leeEstres, leeOxi, leeVar, leeTemp } };
+  const informe = () => DI.join('\n');
+  return { olvida, informe, apunta, sinDedo: () => suelto, conecta, recuerda, conectado, sincroniza, mide, enVivo, para, parpadea, clave, _: { paquete, grande, crc, leePasos, leePulso, leeSueno, leeMov, leeEstres, leeOxi, leeVar, leeTemp } };
 })();
 if (typeof module !== 'undefined') module.exports = Anillo;
