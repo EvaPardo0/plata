@@ -28,3 +28,6 @@ SOFTWARE.
 Fuentes: Abril Fatface (TypeTogether) e Inter (The Inter Project Authors), SIL Open Font License 1.1.
 
 Los formatos de temperatura, variabilidad y estrés se han contrastado con la documentación pública de ngeorge15/smart-ring y lukr-99/ring-set. El código de esta app es propio.
+
+
+Capacitor (Ionic, MIT) y @capacitor-community/bluetooth-le (Capacitor Community, MIT): Bluetooth dentro de la app, en nativo.js.

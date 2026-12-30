@@ -89,7 +89,7 @@ const Anillo = (() => {
   let fiado = false;
   async function recuerda(nombre) {
     if (disp || !nombre || !navigator.bluetooth?.getDevices) return !!disp;
-    try { const l = await tope(navigator.bluetooth.getDevices(), 3000, 'sin respuesta'), d = l.find((x) => x.name === nombre); if (d && !disp) { disp = d; fiado = true; apunta('recordado ' + nombre); } } catch { /* este navegador no recuerda */ }
+    try { const l = await tope(navigator.bluetooth.getDevices(), 3000, 'sin respuesta'), d = l.find((x) => x.name === nombre); if (d && !disp) { disp = d; fiado = !globalThis.NATIVO; apunta('recordado ' + nombre); } } catch { /* este navegador no recuerda */ }
     return !!disp;
   }
   const asoma = (d) => (d.watchAdvertisements ? new Promise((ok) => { const c = new AbortController(), fin = () => { clearTimeout(t); c.abort(); ok(); }, t = setTimeout(fin, 6000); d.addEventListener('advertisementreceived', fin, { once: true }); d.watchAdvertisements({ signal: c.signal }).catch(fin); }) : Promise.resolve());
@@ -104,7 +104,7 @@ const Anillo = (() => {
     disp.ongattserverdisconnected = () => { apunta('! desconectado'); w1 = w2 = null; corta?.(); sen?.fin(); sen = null; const f = vivo; vivo = null; f?.(0); };
     let g; if (fiado) { try { await asoma(disp); g = await tope(disp.gatt.connect(), 9000, 'lejos'); fiado = false; } catch { try { disp.gatt.disconnect(); } catch { /* ya estaba */ } disp = null; fiado = false; throw new Error('No veo tu anillo cerca'); } }
     else for (const t0 = Date.now(), d = disp; ; ) { // el anillo solo se deja ver unos segundos: se insiste medio minuto y basta con que despierte una vez
-      try { g = await tope(d.gatt.connect(), 10000, 'El anillo está dormido'); break; } catch (e) { apunta('! conectar: ' + dice(e)); try { d.gatt.disconnect(); } catch { /* ya estaba */ } if (disp !== d || Date.now() - t0 > 32000) throw e; insiste(); await espera(900); }
+      try { g = await tope(d.gatt.connect(), globalThis.NATIVO ? 15000 : 10000, 'El anillo está dormido'); break; } catch (e) { apunta('! conectar: ' + dice(e)); try { d.gatt.disconnect(); } catch { /* ya estaba */ } if (disp !== d || Date.now() - t0 > (globalThis.NATIVO ? 60000 : 32000)) throw e; insiste(); await espera(900); }
     }
     let s; try { s = await g.getPrimaryService(S1); } catch { const n = disp.name || 'ese aparato'; disp.gatt.disconnect(); disp = null; throw new Error(`He encontrado ${n}, pero no habla mi idioma`); }
     w1 = await s.getCharacteristic(W1); const n1 = await s.getCharacteristic(N1); await n1.startNotifications();

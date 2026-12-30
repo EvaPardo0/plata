@@ -376,7 +376,7 @@ function acaba() { const s = SE; SE = null; if (!s) return cierra(); s.luz?.rele
 // Una medida, con una segunda oportunidad si se corta
 const libre = async () => { for (let i = 0; enElla && i < 20; i++) { if (Anillo.ocupado()) await Anillo.suelta(); await new Promise((z) => setTimeout(z, 250)); } };
 async function midele(tipo, max, f) { await libre(); for (let i = 0; ; i++) { try { await Anillo.conecta(); return await Anillo.mide(tipo, max, f); } catch (e) { if (i || e.sin || e.name === 'NotFoundError') throw e; if ($('#ep')) $('#ep').textContent = 'Se me ha escapado. Vuelvo a llamarlo.'; await new Promise((z) => setTimeout(z, quieto ? 20 : 900)); } } }
-const VER = '30 dic, 4', botInf = () => (DEMO ? '' : '<button class="btn g" data-a="informe">Copiar informe</button>');
+const VER = '30 dic, 5' + (window.NATIVO ? ', app' : ''), botInf = () => (DEMO ? '' : '<button class="btn g" data-a="informe">Copiar informe</button>');
 async function informe() { const t = `Plata ${VER}\n${navigator.userAgent}\nBatería ${D.bat ?? '?'}${D.carga ? ' cargando' : ''}\n${Anillo.informe() || 'Sin actividad desde que se abrió'}`; try { await navigator.clipboard.writeText(t); aviso('Informe copiado. Pégaselo a quien te ayuda.'); } catch { hoja(`<h2>Informe</h2><p class="m">Mantén pulsado para copiarlo.</p><textarea readonly rows="12" style="width:100%">${esc(t)}</textarea><button class="btn g" data-a="cierra">Cerrar</button>`); } }
 async function escaner() {
   const P = [[1, 'Pulso', 'ppm'], [3, 'Oxígeno', '%'], [8, 'Estrés', '']]; hoja(`<div class="scan" id="scan"><svg viewBox="0 0 300 300" aria-hidden="true"><g class="g1"><circle cx="150" cy="150" r="138" stroke-width="1.5" pathLength="100" stroke-dasharray="22 6 40 32"/></g><g class="g2"><circle cx="150" cy="150" r="124" stroke-width="6" pathLength="60" stroke-dasharray=".6 1.4"/></g><g class="g3"><circle cx="150" cy="150" r="108" stroke-width="2.5" pathLength="100" stroke-dasharray="30 70"/></g></svg><img alt="" src="${Escena.mini('joya', { ...(N0 ? N0.e : TELA), id: 'scan' }, 420)}"></div><h2 id="st">Quieta un momento</h2><div class="tri" id="es3">${P.map(([, t]) => `<span><b>··</b>${t}</span>`).join('')}</div><p class="m" id="ep">Apoya la mano y no hables.</p><div id="sb"></div>`, 'osc');
@@ -401,16 +401,17 @@ let calma = Promise.resolve();
 async function solo() {
   try { if (!(await Anillo.recuerda(lee('anillo', '')))) return; await Anillo.conecta(); const a = N0?.id, r = await Anillo.sincroniza(() => {}, 7, lee('desde', '')); D = Datos.junta(D, r); pon('datos', D); carga(); pinta(); aviso(N0 && N0.id !== a ? 'Ya tengo tu noche' : 'Anillo al día'); } catch { /* lejos, sin batería o en uso */ }
 }
-Anillo.alInsistir(() => { const t = 'Está dormido. Mételo dos segundos en su estuche y sácalo: sigo llamándolo.'; if ($('#lec') && !$('.scan.ok')) { let u = $('#lec [data-z]'); if (!u) { u = document.createElement('li'); u.dataset.z = 1; $('#lec').append(u); } u.textContent = t; } else if ($('#ep')) $('#ep').textContent = t; else if ($('#vm')) $('#vm').textContent = t; });
+const dormido = () => { const t = 'Está dormido. Mételo dos segundos en su estuche y sácalo: sigo llamándolo.'; if ($('#lec') && !$('.scan.ok')) { let u = $('#lec [data-z]'); if (!u) { u = document.createElement('li'); u.dataset.z = 1; $('#lec').append(u); } u.textContent = t; } else if ($('#ep')) $('#ep').textContent = t; else if ($('#vm')) $('#vm').textContent = t; };
+Anillo.alInsistir(dormido); document.addEventListener('anillo-dormido', dormido);
 // Mientras Plata está abierta, el anillo cuenta en directo: pasos cada 20 s, y un pulso suelto si el último es viejo
 function apuntaPulso(v) { const h = new Date(), t = h.getHours() * 60 + h.getMinutes(), k = Datos.clave(h), a = (D.pulso[k] ||= []).filter((x) => x[0] !== t); a.push([t, v]); D.pulso[k] = a.sort((x, y) => x[0] - y[0]); pon('datos', D); carga(); cifras(); }
-const luzViva = () => (Anillo.conectado() ? '<i class="on"></i>En directo' : lee('anillo', '') ? '<i></i>Sin conexión. Toca el botón plateado' : '<i></i>Toca el botón plateado para conectar tu anillo');
+const luzViva = () => (Anillo.conectado() ? '<i class="on"></i>En directo' : lee('anillo', '') ? (window.NATIVO ? '<i></i>Esperando a tu anillo. En cuanto despierte, me engancho' : '<i></i>Sin conexión. Toca el botón plateado') : '<i></i>Toca el botón plateado para conectar tu anillo');
 function cifras() { if ($('#viv')) $('#viv').innerHTML = luzViva(); if ($('#v1') && PU.length) $('#v1').textContent = PU.at(-1)[1]; if ($('#v2')) $('#v2').textContent = miles(pasos); if ($('#v3')) $('#v3').innerHTML = `${num(km(HOY))}<small> km</small>`; }
 let ult = 0, vuelta = 0, enElla = false, perdido = 0;
 async function late(ya) {
   if (DEMO || enElla || document.hidden || Anillo.ocupado() || $('#scan') || (!ya && Date.now() - ult < 19000)) return; enElla = true;
   try {
-    if (!Anillo.conectado()) { if (!Anillo.conocido() || perdido > 5) return; perdido++; ult = Date.now(); await Anillo.conecta(); } perdido = 0; ult = Date.now();
+    if (!Anillo.conectado()) { if (!Anillo.conocido() || (perdido > 5 && !window.NATIVO)) return; perdido++; ult = Date.now(); await Anillo.conecta(); } perdido = 0; ult = Date.now();
     const r = await Anillo.repasa(); D = Datos.junta(D, { ...r, bat: r.bat ?? D.bat, carga: r.carga ?? D.carga }); pon('datos', D); carga(); cifras();
     const h = new Date(), m = h.getHours() * 60 + h.getMinutes(); if (!D.carga && !document.hidden && !Anillo.ocupado() && !$('#scan') && (!PU.length || m - PU.at(-1)[0] >= 5) && Date.now() - vuelta > 240000) { vuelta = Date.now(); const v = await Anillo.mide(1, 45000); if (v) apuntaPulso(v); }
   } catch { /* se intenta en la próxima vuelta */ } finally { enElla = false; ult = Date.now(); cifras(); }

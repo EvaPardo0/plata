@@ -1,0 +1,38 @@
+name: App de Android
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: android
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/cache@v4
+        with: { path: ~/llave, key: llave-1 }
+      - name: Llave de firma (siempre la misma, para poder actualizar encima)
+        run: |
+          mkdir -p ~/llave ~/.android
+          [ -f ~/llave/debug.keystore ] || keytool -genkeypair -keystore ~/llave/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Plata"
+          cp ~/llave/debug.keystore ~/.android/debug.keystore
+      - run: npm install --no-audit --no-fund
+      - run: npx cap add android
+      - run: node prepara.mjs
+      - run: cd android && ./gradlew assembleDebug --no-daemon -q
+      - name: Dejarla lista para descargar
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Plata.apk
+          gh release view apk >/dev/null 2>&1 || gh release create apk --title "Plata para Android" --notes "La app de Plata. Descarga Plata.apk e instálala."
+          gh release upload apk Plata.apk --clobber

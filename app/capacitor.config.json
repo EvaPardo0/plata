@@ -1,0 +1,7 @@
+{
+  "appId": "com.evapardo.plata",
+  "appName": "Plata",
+  "webDir": "www",
+  "backgroundColor": "#2b0a14",
+  "server": { "url": "https://evapardo0.github.io", "appStartPath": "/plata/", "errorPath": "index.html" }
+}
