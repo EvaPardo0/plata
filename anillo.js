@@ -64,8 +64,8 @@ const Anillo = (() => {
 
   // ---- Conexión ----
   let disp = null, w1 = null, w2 = null, cola = Promise.resolve(), vivo = null; const oye = new Set(), oye2 = new Set();
-  // Diario técnico: qué se dijeron el móvil y el anillo. Vive en la memoria y solo sale si ella lo copia.
-  const DI = []; let t00 = Date.now(); const apunta = (x) => { DI.push(((Date.now() - t00) / 1000).toFixed(1) + ' ' + x); if (DI.length > 260) DI.splice(40, 20); }, hex = (p) => [...p].map((b) => b.toString(16).padStart(2, '0')).join('').replace(/(00)+$/, '..'), dice = (e) => `${e?.name || ''} ${e?.message || e}`.trim();
+  // Diario técnico: qué se dijeron el móvil y el anillo. Vive en este móvil y solo sale si ella lo copia.
+  let DI = []; try { DI = JSON.parse(localStorage['plata-diario'] || '[]').slice(-200); } catch { /* sin memoria */ } let gd = 0; const guardaDI = () => { clearTimeout(gd); gd = setTimeout(() => { try { localStorage['plata-diario'] = JSON.stringify(DI.slice(-320)); } catch { /* lleno */ } }, 800); }; DI.push('--- abierta ' + new Date().toLocaleString('es-ES')); let t00 = Date.now(); const apunta = (x) => { DI.push(((Date.now() - t00) / 1000).toFixed(1) + ' ' + x); if (DI.length > 420) DI.splice(0, 60); guardaDI(); }, hex = (p) => [...p].map((b) => b.toString(16).padStart(2, '0')).join('').replace(/(00)+$/, '..'), dice = (e) => `${e?.name || ''} ${e?.message || e}`.trim();
   // Un solo envío a la vez: Android rechaza el segundo si el primero no ha acabado
   let turno = Promise.resolve();
   const manda = (c, p) => (turno = turno.catch(() => {}).then(async () => { for (let i = 0; ; i++) { if (!c || !conectado()) throw new Error('Se ha cortado la conexión'); try { apunta('> ' + hex(p)); return await (c.writeValueWithoutResponse ? c.writeValueWithoutResponse(p) : c.writeValue(p)); } catch (e) { apunta('! enviar: ' + dice(e)); if (i > 2 || !/progress|busy|unknown/i.test(e.message)) throw e; await espera(150 * (i + 1)); } } }));
@@ -93,7 +93,9 @@ const Anillo = (() => {
     return !!disp;
   }
   const asoma = (d) => (d.watchAdvertisements ? new Promise((ok) => { const c = new AbortController(), fin = () => { clearTimeout(t); c.abort(); ok(); }, t = setTimeout(fin, 6000); d.addEventListener('advertisementreceived', fin, { once: true }); d.watchAdvertisements({ signal: c.signal }).catch(fin); }) : Promise.resolve());
-  async function conecta(todos) {
+  // Un solo intento de conexión a la vez: dos a la par se tiran abajo el uno al otro
+  let yendo = null, insiste = () => {}; const conecta = (todos) => (yendo ||= conecta0(todos).finally(() => { yendo = null; }));
+  async function conecta0(todos) {
     if (conectado()) return disp.name;
     if (!navigator.bluetooth) throw Object.assign(new Error('Este navegador no puede hablar con el anillo'), { sin: 1 });
     if (!disp || todos) disp = await navigator.bluetooth.requestDevice(todos ? { acceptAllDevices: true, optionalServices: [S1, S2] } : { filters: [{ services: [S1] }, ...NOMBRES.map((namePrefix) => ({ namePrefix }))], optionalServices: [S1, S2] });
@@ -101,7 +103,9 @@ const Anillo = (() => {
     apunta('conectar ' + (disp.name || '?') + (fiado ? ' (recordado)' : ''));
     disp.ongattserverdisconnected = () => { apunta('! desconectado'); w1 = w2 = null; corta?.(); sen?.fin(); sen = null; const f = vivo; vivo = null; f?.(0); };
     let g; if (fiado) { try { await asoma(disp); g = await tope(disp.gatt.connect(), 9000, 'lejos'); fiado = false; } catch { try { disp.gatt.disconnect(); } catch { /* ya estaba */ } disp = null; fiado = false; throw new Error('No veo tu anillo cerca'); } }
-    else for (let i = 0; ; i++) { try { g = await tope(disp.gatt.connect(), 12000, 'El anillo no contesta. Sácalo del estuche, póntelo y acércalo al móvil'); break; } catch (e) { apunta(`! conectar ${i + 1}: ` + dice(e)); try { disp.gatt.disconnect(); } catch { /* ya estaba */ } if (i > 2 || (i && /no contesta/.test(e.message))) throw e; await espera([600, 1500, 3000][i]); } }
+    else for (const t0 = Date.now(), d = disp; ; ) { // el anillo solo se deja ver unos segundos: se insiste medio minuto y basta con que despierte una vez
+      try { g = await tope(d.gatt.connect(), 10000, 'El anillo está dormido'); break; } catch (e) { apunta('! conectar: ' + dice(e)); try { d.gatt.disconnect(); } catch { /* ya estaba */ } if (disp !== d || Date.now() - t0 > 32000) throw e; insiste(); await espera(900); }
+    }
     let s; try { s = await g.getPrimaryService(S1); } catch { const n = disp.name || 'ese aparato'; disp.gatt.disconnect(); disp = null; throw new Error(`He encontrado ${n}, pero no habla mi idioma`); }
     w1 = await s.getCharacteristic(W1); const n1 = await s.getCharacteristic(N1); await n1.startNotifications();
     n1.addEventListener('characteristicvaluechanged', (e) => { const p = bytes(e); apunta('< ' + hex(p)); if ((p[0] & 127) === 0x1e) { const q = [0x69, 1, 0, p[1]]; if (medio) medio(q); else if (vivo && p[1] >= 30 && p[1] <= 220) vivo(p[1]); return; }
@@ -162,7 +166,8 @@ const Anillo = (() => {
     const f = medianoche(a), t = Date.UTC(f.getFullYear(), f.getMonth(), f.getDate()) / 1000, x = leePulso(await pide(0x15, [t & 255, (t >>> 8) & 255, (t >>> 16) & 255, (t >>> 24) & 255], (p, q) => p[1] === 0xff || (p[1] > 0 && p[1] === q[0][2] - 1) || p[1] === 23, 6000), a.getHours() * 60 + a.getMinutes() + 1); if (x.length) r.pulso[k] = x; if (ocupado()) return r;
     const [p] = await pide(3, [], () => 1, 3000); r.bat = Math.min(100, p[1]); r.carga = !!p[2]; return r;
   }
-  const informe = () => DI.join('\n');
-  return { suelta, repasa, ocupado, alCambiar: (f) => { cambio = f; }, conocido: () => !!disp, olvida, informe, apunta, sinDedo: () => suelto, conecta, recuerda, conectado, sincroniza, mide, enVivo, para, parpadea, clave, _: { paquete, grande, crc, leePasos, leePulso, leeSueno, leeMov, leeEstres, leeOxi, leeVar, leeTemp } };
+  const informe = () => DI.slice(-300).join('\n');
+  return { alInsistir: (f) => { insiste = f; }, suelta, repasa, ocupado, alCambiar: (f) => { cambio = f; }, conocido: () => !!disp, olvida, informe, apunta, sinDedo: () => suelto, conecta, recuerda, conectado, sincroniza, mide, enVivo, para, parpadea, clave, _: { paquete, grande, crc, leePasos, leePulso, leeSueno, leeMov, leeEstres, leeOxi, leeVar, leeTemp } };
 })();
+if (typeof addEventListener === 'function') addEventListener('pagehide', (e) => { if (!e.persisted) Anillo.olvida(); }); // al cerrar, lo suelta
 if (typeof module !== 'undefined') module.exports = Anillo;
