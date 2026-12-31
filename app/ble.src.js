@@ -5,13 +5,14 @@ const listo = BleClient.initialize({ androidNeverForLocation: true }), GUARDA = 
 const espera = (ms) => new Promise((r) => setTimeout(r, ms)), dv = (p) => new DataView(p.buffer, p.byteOffset, p.byteLength);
 function aparato(id, name) {
   if (vivos.has(id)) return vivos.get(id);
-  const d = { id, name, ongattserverdisconnected: null, addEventListener() {} };
+  const d = { id, name, ongattserverdisconnected: null, addEventListener() {},
+    async vincula() { if (!(await BleClient.isBonded(id))) await BleClient.createBond(id, { timeout: 60000 }); } }; // lo pide el RingConn; el móvil pregunta una sola vez
   const caido = () => { if (!d.gatt.connected) return; d.gatt.connected = false; d.ongattserverdisconnected?.(); };
   d.gatt = {
     connected: false,
     async connect() { await listo; await BleClient.connect(id, caido, { timeout: 14000 }); d.gatt.connected = true; try { localStorage[GUARDA] = JSON.stringify({ id, name }); } catch { /* sin sitio */ } return d.gatt; },
     disconnect() { caido(); BleClient.disconnect(id).catch(() => {}); },
-    async getPrimaryService(s) { const l = await BleClient.getServices(id); if (!l.some((x) => x.uuid.toLowerCase() === s)) throw new Error('Sin ese servicio'); return { getCharacteristic: async (c) => { const hs = []; return { async startNotifications() { await BleClient.startNotifications(id, s, c, (value) => hs.forEach((h) => h({ target: { value } }))); }, addEventListener: (_, h) => hs.push(h), writeValueWithoutResponse: (p) => BleClient.writeWithoutResponse(id, s, c, dv(p)) }; } }; },
+    async getPrimaryService(s) { const l = await BleClient.getServices(id); if (!l.some((x) => x.uuid.toLowerCase() === s)) throw new Error('Sin ese servicio'); return { getCharacteristic: async (c) => { const hs = []; return { async startNotifications() { await BleClient.startNotifications(id, s, c, (value) => hs.forEach((h) => h({ target: { value } }))); }, addEventListener: (_, h) => hs.push(h), writeValueWithoutResponse: (p) => BleClient.writeWithoutResponse(id, s, c, dv(p)), writeValueWithResponse: (p) => BleClient.write(id, s, c, dv(p)), readValue: () => BleClient.read(id, s, c) }; } }; },
   };
   vivos.set(id, d); return d;
 }

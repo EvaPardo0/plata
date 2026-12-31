@@ -1,5 +1,5 @@
 // Primero la red; si no hay o tarda, lo último que se guardó. Así Plata abre también sin cobertura.
-const C = 'plata-1';
+const C = 'plata-2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
 self.addEventListener('fetch', (e) => {

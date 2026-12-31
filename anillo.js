@@ -1,9 +1,11 @@
-// Lectura del anillo por Bluetooth (familia QRing: KSIX Saturn, Colmi R02/R03/R06/R10...).
+// Lectura del anillo por Bluetooth. Aquí van la conexión y la familia QRing (KSIX Saturn, Colmi R02/R03/R06/R10...); el RingConn habla otro idioma y está en ringconn.js.
 // Protocolo documentado por la comunidad: tahnok/colmi_r02_client, wrcrooks/Colmi-Smart-Ring-Tools y smart-ring-dashboard (licencias MIT, ver LICENCIAS.txt).
 const Anillo = (() => {
   const S1 = '6e40fff0-b5a3-f393-e0a9-e50e24dcca9e', W1 = '6e400002-b5a3-f393-e0a9-e50e24dcca9e', N1 = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
   const S2 = 'de5bf728-d711-4e47-af26-65e3012a5dc7', W2 = 'de5bf72a-d711-4e47-af26-65e3012a5dc7', N2 = 'de5bf729-d711-4e47-af26-65e3012a5dc7';
-  const NOMBRES = ['KSIX', 'Saturn', 'SATURN', 'COLMI', 'Colmi', 'R01', 'R02', 'R03', 'R04', 'R05', 'R06', 'R07', 'R08', 'R09', 'R10', 'R11', 'R12', 'RING1', 'BANLVS', 'Yawell', 'YAWELL', 'RING 2', 'Ring 2', 'Hello Ring', 'TR-R02'];
+  const NOMBRES = ['RingConn', 'KSIX', 'Saturn', 'SATURN', 'COLMI', 'Colmi', 'R01', 'R02', 'R03', 'R04', 'R05', 'R06', 'R07', 'R08', 'R09', 'R10', 'R11', 'R12', 'RING1', 'BANLVS', 'Yawell', 'YAWELL', 'RING 2', 'Ring 2', 'Hello Ring', 'TR-R02'];
+  const RC = globalThis.RingConn; let rc = null; // rc: conversación abierta con un RingConn
+  const SERV = [S1, S2, ...(RC ? [RC.S, RC.DIS] : [])];
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   const u16 = (p, i) => p[i] | (p[i + 1] << 8), bcd = (n) => ((Math.floor(n / 10) & 15) << 4) | n % 10, dec = (b) => (b >> 4) * 10 + (b & 15);
   const medianoche = (d, menos = 0) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - menos);
@@ -68,7 +70,7 @@ const Anillo = (() => {
   let DI = []; try { DI = JSON.parse(localStorage['plata-diario'] || '[]').slice(-200); } catch { /* sin memoria */ } let gd = 0; const guardaDI = () => { clearTimeout(gd); gd = setTimeout(() => { try { localStorage['plata-diario'] = JSON.stringify(DI.slice(-320)); } catch { /* lleno */ } }, 800); }; DI.push('--- abierta ' + new Date().toLocaleString('es-ES')); let t00 = Date.now(); const apunta = (x) => { DI.push(((Date.now() - t00) / 1000).toFixed(1) + ' ' + x); if (DI.length > 420) DI.splice(0, 60); guardaDI(); }, hex = (p) => [...p].map((b) => b.toString(16).padStart(2, '0')).join('').replace(/(00)+$/, '..'), dice = (e) => `${e?.name || ''} ${e?.message || e}`.trim();
   // Un solo envío a la vez: Android rechaza el segundo si el primero no ha acabado
   let turno = Promise.resolve();
-  const manda = (c, p) => (turno = turno.catch(() => {}).then(async () => { for (let i = 0; ; i++) { if (!c || !conectado()) throw new Error('Se ha cortado la conexión'); try { apunta('> ' + hex(p)); return await (c.writeValueWithoutResponse ? c.writeValueWithoutResponse(p) : c.writeValue(p)); } catch (e) { apunta('! enviar: ' + dice(e)); if (i > 2 || !/progress|busy|unknown/i.test(e.message)) throw e; await espera(150 * (i + 1)); } } }));
+  const manda = (c, p) => (turno = turno.catch(() => {}).then(async () => { for (let i = 0; ; i++) { if (!c || !enlace()) throw new Error('Se ha cortado la conexión'); try { apunta('> ' + hex(p)); return await (c.writeValueWithoutResponse ? c.writeValueWithoutResponse(p) : c.writeValue(p)); } catch (e) { apunta('! enviar: ' + dice(e)); if (i > 2 || !/progress|busy|unknown/i.test(e.message)) throw e; await espera(150 * (i + 1)); } } }));
   const bytes = (e) => { const v = e.target.value; return new Uint8Array(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength)); };
   // Pide y junta la respuesta. Acaba cuando fin() lo dice o cuando el anillo se calla.
   const pide = (orden, datos, fin, max = 9000, calla = 2200) => (cola = cola.catch(() => {}).then(() => new Promise((ok, mal) => {
@@ -83,7 +85,7 @@ const Anillo = (() => {
     const h = (p) => { const n = new Uint8Array(b.length + p.length); n.set(b); n.set(p, b.length); b = n; for (;;) { if (b.length && b[0] !== 0xbc) { b = new Uint8Array(0); return; } if (b.length < 6 || b.length < u16(b, 2) + 6) return; const m = b.slice(0, u16(b, 2) + 6); b = b.slice(m.length); if (m[1] !== tipo) continue; if (!varios) return cierra(ok, m); ms.push(m); clearTimeout(t2); t2 = setTimeout(() => cierra(ok, ms), 1500); } };
     oye2.add(h); manda(w2, grande(tipo, Uint8Array.of(0xff))).catch((e) => cierra(mal, e));
   })));
-  const conectado = () => !!disp?.gatt?.connected && !!w1;
+  const enlace = () => !!disp?.gatt?.connected && !!w1, conectado = () => enlace() && (!rc || rc.listo());
   // Anillo ya conocido: si el navegador lo recuerda, nos ahorramos la lista. No todos lo hacen.
   const tope = (p, ms, m) => new Promise((ok, mal) => { const t = setTimeout(() => mal(new Error(m)), ms); p.then((x) => { clearTimeout(t); ok(x); }, (e) => { clearTimeout(t); mal(e); }); });
   let fiado = false;
@@ -98,13 +100,16 @@ const Anillo = (() => {
   async function conecta0(todos) {
     if (conectado()) return disp.name;
     if (!navigator.bluetooth) throw Object.assign(new Error('Este navegador no puede hablar con el anillo'), { sin: 1 });
-    if (!disp || todos) disp = await navigator.bluetooth.requestDevice(todos ? { acceptAllDevices: true, optionalServices: [S1, S2] } : { filters: [{ services: [S1] }, ...NOMBRES.map((namePrefix) => ({ namePrefix }))], optionalServices: [S1, S2] });
+    if (!disp || todos) disp = await navigator.bluetooth.requestDevice(todos ? { acceptAllDevices: true, optionalServices: SERV } : { filters: [{ services: [S1] }, ...NOMBRES.map((namePrefix) => ({ namePrefix }))], optionalServices: SERV });
     if (todos) fiado = false;
     apunta('conectar ' + (disp.name || '?') + (fiado ? ' (recordado)' : ''));
-    disp.ongattserverdisconnected = () => { apunta('! desconectado'); w1 = w2 = null; corta?.(); sen?.fin(); sen = null; const f = vivo; vivo = null; f?.(0); };
+    disp.ongattserverdisconnected = () => { apunta('! desconectado'); w1 = w2 = null; const q = rc; rc = null; q?.cae(); corta?.(); sen?.fin(); sen = null; const f = vivo; vivo = null; f?.(0); };
     let g; if (fiado) { try { await asoma(disp); g = await tope(disp.gatt.connect(), 9000, 'lejos'); fiado = false; } catch { try { disp.gatt.disconnect(); } catch { /* ya estaba */ } disp = null; fiado = false; throw new Error('No veo tu anillo cerca'); } }
     else for (const t0 = Date.now(), d = disp; ; ) { // el anillo solo se deja ver unos segundos: se insiste medio minuto y basta con que despierte una vez
       try { g = await tope(d.gatt.connect(), globalThis.NATIVO ? 15000 : 10000, 'El anillo está dormido'); break; } catch (e) { apunta('! conectar: ' + dice(e)); try { d.gatt.disconnect(); } catch { /* ya estaba */ } if (disp !== d || Date.now() - t0 > (globalThis.NATIVO ? 60000 : 32000)) throw e; insiste(); await espera(900); }
+    }
+    if (RC && (RC.es(disp.name) || await g.getPrimaryService(RC.S).then(() => true, () => false))) { // RingConn
+      w1 = 1; const d = disp, x = rc = RC.crea({ g, disp: d, manda, apunta, hex, tope, conectado: enlace, cambio: () => cambio }); try { await x.abre(); } catch (e) { apunta('! saludo: ' + dice(e)); try { d.gatt.disconnect(); } catch { /* ya estaba */ } w1 = null; if (rc === x) rc = null; throw e; } apunta('listo, RingConn'); return d.name || 'RingConn';
     }
     let s; try { s = await g.getPrimaryService(S1); } catch { const n = disp.name || 'ese aparato'; disp.gatt.disconnect(); disp = null; throw new Error(`He encontrado ${n}, pero no habla mi idioma`); }
     w1 = await s.getCharacteristic(W1); const n1 = await s.getCharacteristic(N1); await n1.startNotifications();
@@ -149,7 +154,7 @@ const Anillo = (() => {
   let sen = null, cambio = null;
   async function enVivo(f) { await para(); await cola.catch(() => {}); const s = sen = sensor(1); vivo = (v) => { s.oido(); f(v); }; await s.go(); }
   let medio = null, corta = null, suelto = false;
-  const olvida = () => { try { disp?.gatt?.disconnect(); } catch { /* ya estaba */ } disp = null; w1 = w2 = null; fiado = false; };
+  const olvida = () => { const q = rc; if (q?.ocupado()) q.para().catch(() => {}); /* que no se quede midiendo */ try { disp?.gatt?.disconnect(); } catch { /* ya estaba */ } disp = null; w1 = w2 = null; rc = null; fiado = false; };
   // Una medida suelta: espera a que el valor se asiente y devuelve la mediana de las últimas lecturas (0 si el anillo no lo hace)
   async function mide(tipo, max = 45000, avisa = () => {}) {
     await para(); await cola.catch(() => {}); suelto = false; let roto = false; const L = [], ok = { 1: [30, 220], 3: [70, 100], 8: [1, 100] }[tipo]; let fin; const espera2 = new Promise((q) => { fin = q; }), t = setTimeout(() => fin(), max); corta = () => { roto = true; fin(); };
@@ -167,7 +172,9 @@ const Anillo = (() => {
     const [p] = await pide(3, [], () => 1, 3000); r.bat = Math.min(100, p[1]); r.carga = !!p[2]; return r;
   }
   const informe = () => DI.slice(-300).join('\n');
-  return { alInsistir: (f) => { insiste = f; }, suelta, repasa, ocupado, alCambiar: (f) => { cambio = f; }, conocido: () => !!disp, olvida, informe, apunta, sinDedo: () => suelto, conecta, recuerda, conectado, sincroniza, mide, enVivo, para, parpadea, clave, _: { paquete, grande, crc, leePasos, leePulso, leeSueno, leeMov, leeEstres, leeOxi, leeVar, leeTemp } };
+  // Cada anillo con su idioma; hacia fuera, las mismas órdenes
+  const con = (k, f) => (...a) => (rc ? rc[k](...a) : f(...a));
+  return { alInsistir: (f) => { insiste = f; }, suelta: con('para', suelta), repasa: con('repasa', repasa), ocupado: con('ocupado', ocupado), alCambiar: (f) => { cambio = f; }, conocido: () => !!disp, olvida, informe, apunta, sinDedo: con('sinDedo', () => suelto), conecta, recuerda, conectado, sincroniza: con('sincroniza', sincroniza), mide: con('mide', mide), enVivo: con('enVivo', enVivo), para: con('para', para), parpadea: con('parpadea', parpadea), clave, graba: () => !!rc, _: { paquete, grande, crc, leePasos, leePulso, leeSueno, leeMov, leeEstres, leeOxi, leeVar, leeTemp } };
 })();
 if (typeof addEventListener === 'function') addEventListener('pagehide', (e) => { if (!e.persisted) Anillo.olvida(); }); // al cerrar, lo suelta
 if (typeof module !== 'undefined') module.exports = Anillo;

@@ -4,6 +4,11 @@ colmi_r02_client - Copyright (c) 2024 Wesley Ellis
 Colmi-Smart-Ring-Tools - Copyright (c) 2026 Will Crooks
 smart-ring-dashboard - Copyright (c) 2026 Smart Ring Dashboard contributors
 
+Para el RingConn (ringconn.js, calculos.js y pruebas/capturas.json):
+openring-gen2, de saassteve: hechos del protocolo y capturas de un anillo real usadas en las pruebas
+RingConn-Gen-2-Android, de Arkabas; ringlink, de zazaulola: hechos del protocolo
+Los pares de prueba del saludo vienen del port de Android de OpenCircuit - Copyright (c) 2026 Juan Perez
+
 MIT License
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
