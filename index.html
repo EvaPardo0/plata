@@ -30,14 +30,14 @@ h2{font-size:26px}h3{font-size:16px;font-weight:600}
 .ley i.a{background:#4f8f6b}.ley i.b{background:#c98a2b}.ley i.c{background:var(--rosa)}
 .lu{flex:none;width:30px;height:30px}.fl{display:inline-block;width:0;height:0;margin-right:8px;border:5px solid transparent}.fl.u{border-bottom:7px solid var(--rosa);margin-bottom:3px}.fl.d{border-top:7px solid var(--rosa);margin-top:3px}.fl.n{width:9px;height:2px;border:0;background:var(--mut);margin-bottom:4px}
 .qp .ln{display:block;width:100%;padding:7px 0;font-weight:500;color:var(--ink)}.qp .ln+.ln{border-top:1px solid var(--ln)}
+.sh{position:relative}.cx{position:absolute;top:14px;right:12px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:20px;color:var(--mut)}.cx svg{width:20px;height:20px}.cx:active{background:var(--s2)}.sh>h2:first-of-type,.sh>.fch:first-of-type h2,.sh>.vi{padding-right:34px}
+.log div>span{flex:1;min-width:0}.qx{flex:none;width:34px;height:34px;margin:-6px -8px -6px 0;display:flex;align-items:center;justify-content:center;border-radius:17px;color:var(--mut)}.qx svg{width:15px;height:15px}.qx:active{background:var(--s2);color:var(--ink)}
+#to{display:none;align-items:center;gap:14px}#to.on{display:flex}#to button{flex:none;margin:-6px -6px -6px auto;padding:8px 12px;border-radius:12px;color:var(--bti);font-weight:700;text-decoration:underline}
+.pil{flex:none;position:relative;width:30px;height:15px;border:1.5px solid var(--mut);border-radius:4px;padding:2px}.pil:after{content:"";position:absolute;right:-4px;top:4px;width:2px;height:5px;background:var(--mut);border-radius:0 2px 2px 0}.pil i{display:block;height:100%;background:var(--ink);border-radius:1px}.pil.r i{background:var(--rosa)}.pil.c i{background:#4f8f6b}
 </style></head><body>
 
 <style>
 #dm{display:none}body.demo #dm{display:flex;max-width:480px;margin:auto;align-items:center;justify-content:space-between;gap:10px;padding:4px 16px;font-size:14px;color:var(--mut)}#dm button{min-height:44px;font-weight:600;color:var(--rosa)}body.est #dm,body.est .nav,body.est #app{display:none}
-.ev{flex:none;padding:5px 11px;border-radius:14px;background:var(--s2);font-size:13px;font-weight:600}.ev.a{background:#4f8f6b26;color:#2f6a4c}.ev.b{background:#c98a2b22;color:#8a5e16}.ev.c{background:#b85c6c22;color:#8e2a40}[data-p=luna] .ev.a{color:#8fd4b0}[data-p=luna] .ev.b{color:#e3b878}[data-p=luna] .ev.c{color:#f0a9b4}
-.ley i.a{background:#4f8f6b}.ley i.b{background:#c98a2b}.ley i.c{background:var(--rosa)}
-.lu{flex:none;width:30px;height:30px}.fl{display:inline-block;width:0;height:0;margin-right:8px;border:5px solid transparent}.fl.u{border-bottom:7px solid var(--rosa);margin-bottom:3px}.fl.d{border-top:7px solid var(--rosa);margin-top:3px}.fl.n{width:9px;height:2px;border:0;background:var(--mut);margin-bottom:4px}
-.qp .ln{display:block;width:100%;padding:7px 0;font-weight:500;color:var(--ink)}.qp .ln+.ln{border-top:1px solid var(--ln)}
 </style>
 <div id="dm"><span>Datos y cartas de ejemplo</span><button data-a="est" data-k="0">Ver el estreno</button></div>
 
@@ -71,10 +71,6 @@ h2{font-size:26px}h3{font-size:16px;font-weight:600}
 .duo .card{display:flex;flex-direction:column;margin:0;padding:16px}.duo .n{font-size:38px;display:block;margin:4px 0 0}.duo svg{display:block;width:100%;height:44px;margin-top:10px;overflow:visible}
 .cons{display:flex;gap:16px;align-items:center;margin-top:14px}
 .cons .n{font-size:32px;flex:none}
-.ev{flex:none;padding:5px 11px;border-radius:14px;background:var(--s2);font-size:13px;font-weight:600}.ev.a{background:#4f8f6b26;color:#2f6a4c}.ev.b{background:#c98a2b22;color:#8a5e16}.ev.c{background:#b85c6c22;color:#8e2a40}[data-p=luna] .ev.a{color:#8fd4b0}[data-p=luna] .ev.b{color:#e3b878}[data-p=luna] .ev.c{color:#f0a9b4}
-.ley i.a{background:#4f8f6b}.ley i.b{background:#c98a2b}.ley i.c{background:var(--rosa)}
-.lu{flex:none;width:30px;height:30px}.fl{display:inline-block;width:0;height:0;margin-right:8px;border:5px solid transparent}.fl.u{border-bottom:7px solid var(--rosa);margin-bottom:3px}.fl.d{border-top:7px solid var(--rosa);margin-top:3px}.fl.n{width:9px;height:2px;border:0;background:var(--mut);margin-bottom:4px}
-.qp .ln{display:block;width:100%;padding:7px 0;font-weight:500;color:var(--ink)}.qp .ln+.ln{border-top:1px solid var(--ln)}
 </style>
 
 <main class="app" id="app"></main>
@@ -164,23 +160,19 @@ h2{font-size:26px}h3{font-size:16px;font-weight:600}
 .labo+.card .dos,.gr+.m{margin-top:10px}.m+.dos{margin-top:14px}.rl{position:relative;padding:12px 0 14px;border-bottom:1px solid var(--ln)}.rl b{position:absolute;left:0;bottom:-2px;height:3px;border-radius:2px;background:var(--rosa)}
 .tb{width:100%;border-collapse:collapse;font-size:15px}.tb th,.tb td{text-align:right;padding:9px 4px;border-bottom:1px solid var(--ln)}.tb th{font-size:13px;font-weight:500;color:var(--mut)}.tb td:first-child{text-align:left}
 .abz{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#2a0b13e6;color:#FBF1EF;text-align:center;animation:up .3s}.abz svg{width:230px;height:230px;animation:la .95s ease-out infinite;filter:drop-shadow(0 16px 34px #0008)}.abz h2{font-size:32px;margin-top:20px}.abz p{margin-top:8px;color:#D9BDBD}
-.ev{flex:none;padding:5px 11px;border-radius:14px;background:var(--s2);font-size:13px;font-weight:600}.ev.a{background:#4f8f6b26;color:#2f6a4c}.ev.b{background:#c98a2b22;color:#8a5e16}.ev.c{background:#b85c6c22;color:#8e2a40}[data-p=luna] .ev.a{color:#8fd4b0}[data-p=luna] .ev.b{color:#e3b878}[data-p=luna] .ev.c{color:#f0a9b4}
-.ley i.a{background:#4f8f6b}.ley i.b{background:#c98a2b}.ley i.c{background:var(--rosa)}
-.lu{flex:none;width:30px;height:30px}.fl{display:inline-block;width:0;height:0;margin-right:8px;border:5px solid transparent}.fl.u{border-bottom:7px solid var(--rosa);margin-bottom:3px}.fl.d{border-top:7px solid var(--rosa);margin-top:3px}.fl.n{width:9px;height:2px;border:0;background:var(--mut);margin-bottom:4px}
-.qp .ln{display:block;width:100%;padding:7px 0;font-weight:500;color:var(--ink)}.qp .ln+.ln{border-top:1px solid var(--ln)}
 </style>
 <nav class="nav" id="nav" aria-label="Secciones"></nav>
 <div id="es" hidden></div><div id="sc"></div><div id="to" role="status" aria-live="polite"></div>
-<script>if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())document.write('<script src="nativo.js?v=311"><\/script>');if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
-<script src="calculos.js?v=311"></script>
-<script src="ringconn.js?v=311"></script>
-<script src="anillo.js?v=311"></script>
-<script src="lab.js?v=311"></script>
-<script src="botica.js?v=311"></script>
-<script src="fichas.js?v=311"></script>
-<script src="datos.js?v=311"></script>
-<script src="cartas.js?v=311"></script>
-<script src="cofre.js?v=311"></script>
-<script src="escena.js?v=311"></script>
-<script src="app.js?v=311"></script>
+<script>if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())document.write('<script src="nativo.js?v=313"><\/script>');if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script src="calculos.js?v=313"></script>
+<script src="ringconn.js?v=313"></script>
+<script src="anillo.js?v=313"></script>
+<script src="lab.js?v=313"></script>
+<script src="botica.js?v=313"></script>
+<script src="fichas.js?v=313"></script>
+<script src="datos.js?v=313"></script>
+<script src="cartas.js?v=313"></script>
+<script src="cofre.js?v=313"></script>
+<script src="escena.js?v=313"></script>
+<script src="app.js?v=313"></script>
 </body></html>

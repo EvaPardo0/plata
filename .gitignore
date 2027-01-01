@@ -1,3 +1,5 @@
 node_modules/
 app/android/
 app/package-lock.json
+__pycache__/
+*.pyc

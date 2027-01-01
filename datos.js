@@ -35,7 +35,7 @@ const Datos = (() => {
     { const c = {}, a = {}, ks = (n) => clave(dia(n)); for (let n = 28; n > 8; n--) c[ks(n)] = +D.nota[ks(n)].includes('cafe'); for (let n = 5; n > 0; n--) a[ks(n)] = n % 2; D.lab = [{ id: 1, q: 'Café después de las 16', m: 'dur', cree: 'bajaría', dias: 20, ini: ks(28), modo: 'apunto', plan: [], h: c }, { id: 2, q: 'Andar 20 minutos', m: 'vari', cree: 'subiría', dias: 14, ini: ks(5), modo: 'sorteo', plan: [1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 0], h: a }]; }
     return D;
   }
-  const vacio = () => ({ noches: {}, pasos: {}, pulso: {}, mov: {}, estres: {}, oxi: {}, vari: {}, temp: {}, resp: {}, corte: {}, ses: [], nota: {}, des: {}, animo: {}, ten: [], manos: [], prue: [], lab: [], tomas: [], bat: null, ult: 0 });
+  const vacio = () => ({ noches: {}, pasos: {}, pulso: {}, mov: {}, estres: {}, oxi: {}, vari: {}, temp: {}, resp: {}, corte: {}, ses: [], nota: {}, des: {}, animo: {}, ten: [], manos: [], prue: [], lab: [], tomas: [], bat: null, pila: {}, ult: 0 });
   return {
     media, clave, dia, deClave, min, ejemplo, vacio, hoy,
     junta(D, r) { // suma lo nuevo sin perder lo viejo
