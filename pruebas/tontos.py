@@ -18,17 +18,21 @@ with sync_playwright() as p:
         b,g=abre(p)
         if ST=='#real': g.add_init_script("localStorage['plata-estrenada']='1';localStorage['plata-regalo']='1'")
         g.goto(B+ST); g.wait_for_timeout(1400)
-        for v,nom in [('hoy','Hoy'),('noche','Noche'),('cuerpo','Cuerpo'),('cartas','Cartas')]:
+        for v,nom in [('hoy','Hoy'),('cuerpo','Cuerpo'),('lab','Farmacia'),('cartas','Cartas')]:
             g.evaluate(f"document.querySelector('#nav [data-k={v}]').click()"); g.wait_for_timeout(500); limpio(g,f'{modo}, {nom}')
-        for v in ['lab','botica','datos']:
-            g.evaluate(f"document.querySelector('#nav [data-k=hoy]').click()"); g.wait_for_timeout(300)
+        g.evaluate("document.querySelector('#nav [data-k=cuerpo]').click()"); g.wait_for_timeout(300)
+        g.evaluate("document.querySelector('.seg [data-k=noche]').click()"); g.wait_for_timeout(600); limpio(g,f'{modo}, Cuerpo › Noche')
+        for v,desde in [('botica','lab'),('datos','cuerpo')]:
+            g.evaluate(f"document.querySelector('#nav [data-k={desde}]').click()"); g.wait_for_timeout(400)
             g.evaluate(f"document.querySelector('[data-a=v][data-k={v}]')?.click()||document.querySelector('[data-a={v}]')?.click()"); g.wait_for_timeout(500); limpio(g,f'{modo}, {v}')
         # todas las hojas seguras que se alcanzan desde cada pantalla
         vistos=set()
-        for v in ['hoy','noche','cuerpo','lab','botica','datos']:
+        for v in ['hoy','cuerpo','noche','lab','botica','datos']:
             g.evaluate("document.querySelector('#nav [data-k=hoy]').click()"); g.wait_for_timeout(250)
-            if v not in ('hoy','noche','cuerpo'): g.evaluate(f"document.querySelector('[data-a=v][data-k={v}]')?.click()")
-            elif v!='hoy': g.evaluate(f"document.querySelector('#nav [data-k={v}]').click()")
+            if v in ('cuerpo','lab','cartas'): g.evaluate(f"document.querySelector('#nav [data-k={v}]').click()")
+            elif v=='noche': g.evaluate("document.querySelector('#nav [data-k=cuerpo]').click()"); g.wait_for_timeout(350); g.evaluate("document.querySelector('.seg [data-k=noche]').click()")
+            elif v=='botica': g.evaluate("document.querySelector('#nav [data-k=lab]').click()"); g.wait_for_timeout(350); g.evaluate("document.querySelector('[data-a=v][data-k=botica]')?.click()")
+            elif v=='datos': g.evaluate("document.querySelector('#nav [data-k=cuerpo]').click()"); g.wait_for_timeout(350); g.evaluate("document.querySelector('[data-a=datos]')?.click()")
             g.wait_for_timeout(450)
             for a,k in g.evaluate("[...document.querySelectorAll('[data-a]')].map(b=>[b.dataset.a,b.dataset.k||''])"):
                 if a not in SEGURAS or (a,k) in vistos: continue
@@ -47,7 +51,7 @@ with sync_playwright() as p:
         b.close()
     # dobles toques y deshacer
     b,g=abre(p); g.goto(B+'#demo'); g.wait_for_timeout(1400)
-    g.evaluate("document.querySelector('.fe[data-k=lab]').click()"); g.wait_for_timeout(400)
+    g.evaluate("document.querySelector('#nav [data-k=lab]').click()"); g.wait_for_timeout(400)
     for _ in range(3): g.evaluate("document.querySelector('[data-a=toma][data-k=\"Café\"]').click()")
     g.wait_for_timeout(500)
     g.evaluate("document.querySelector('#nav [data-k=cuerpo]').click()"); g.wait_for_timeout(500)
@@ -59,10 +63,11 @@ with sync_playwright() as p:
     ok(g.evaluate("document.documentElement.scrollWidth")<=390,'el aviso con botón no se sale')
     # atrás a lo bestia
     g.evaluate("document.querySelector('#nav [data-k=hoy]').click()"); g.wait_for_timeout(400)
-    g.evaluate("document.querySelector('.fe[data-k=botica]').click()"); g.wait_for_timeout(400); g.click('[data-a=bot][data-k=cafe]'); g.wait_for_timeout(300)
-    for _ in range(3): g.go_back(); g.wait_for_timeout(250)
-    ok(g.locator('#nav').count()==1 and not g.query_selector('.sh'),'tres atrás: cierra la ficha, sale de la botica y se queda en el inicio')
-    g.go_back(); g.wait_for_timeout(250); ok('salir de Plata' in g.inner_text('#to'),'el cuarto avisa en vez de salir')
+    g.evaluate("document.querySelector('#nav [data-k=lab]').click()"); g.wait_for_timeout(400)
+    g.evaluate("document.querySelector('[data-a=v][data-k=botica]').click()"); g.wait_for_timeout(400); g.click('[data-a=bot][data-k=cafe]'); g.wait_for_timeout(300)
+    for _ in range(2): g.go_back(); g.wait_for_timeout(350)
+    ok(g.locator('#nav').count()==1 and not g.query_selector('.sh'),'atrás varias veces: cierra la ficha, sale de la botica y vuelve al inicio')
+    g.go_back(); g.wait_for_timeout(250); ok('salir de Plata' in g.inner_text('#to'),'y el último avisa en vez de salir')
     b.close()
 print('\n%d FALLOS'%mal[0] if mal[0] else '\nTodo bien')
 
@@ -90,7 +95,7 @@ with sync_playwright() as p:
     g.evaluate("document.querySelector('[data-a=ciclov],[data-a=ciclo]').click()"); g.wait_for_timeout(400)
     ok('Día' in g.inner_text('body') or 'ciclo' in g.inner_text('body').lower(),'y deshacer lo recupera entero')
     # el laboratorio
-    g.evaluate("document.querySelector('#sc').click()"); g.evaluate("document.querySelector('.fe[data-k=lab]').click()"); g.wait_for_timeout(500)
+    g.evaluate("document.querySelector('#sc').click()"); g.evaluate("document.querySelector('#nav [data-k=lab]').click()"); g.wait_for_timeout(500)
     if g.locator('[data-a=labx]').count():
         m=g.locator('[data-a=labx]').count(); g.click('[data-a=labx] >> nth=0'); g.wait_for_timeout(300)
         ok('Borrar' in g.inner_text('.sh'),'borrar un experimento pregunta antes')
@@ -100,7 +105,7 @@ with sync_playwright() as p:
     # el ciclo, siempre a la vista
     g.evaluate("document.querySelector('#nav [data-k=hoy]').click()"); g.wait_for_timeout(500)
     ok('Tu ciclo' in g.inner_text('body') or 'Día ' in g.inner_text('body'),'el ciclo está en el inicio sin tener que activarlo')
-    g.evaluate("document.querySelector('#nav [data-k=cuerpo]').click()"); g.wait_for_timeout(500)
+    g.evaluate("document.querySelector('#nav [data-k=cuerpo]').click()"); g.wait_for_timeout(600)
     ok(g.locator('[data-a=ciclo],[data-a=ciclov]').count()>0,'y también es una categoría en Cuerpo')
     b.close()
 print('\n%d FALLOS'%mal[0] if mal[0] else '\nTodo bien')

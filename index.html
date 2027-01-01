@@ -34,6 +34,14 @@ h2{font-size:26px}h3{font-size:16px;font-weight:600}
 .log div>span{flex:1;min-width:0}.qx{flex:none;width:34px;height:34px;margin:-6px -8px -6px 0;display:flex;align-items:center;justify-content:center;border-radius:17px;color:var(--mut)}.qx svg{width:15px;height:15px}.qx:active{background:var(--s2);color:var(--ink)}
 #to{display:none;align-items:center;gap:14px}#to.on{display:flex}#to button{flex:none;margin:-6px -6px -6px auto;padding:8px 12px;border-radius:12px;color:var(--bti);font-weight:700;text-decoration:underline}
 .pil{flex:none;position:relative;width:30px;height:15px;border:1.5px solid var(--mut);border-radius:4px;padding:2px}.pil:after{content:"";position:absolute;right:-4px;top:4px;width:2px;height:5px;background:var(--mut);border-radius:0 2px 2px 0}.pil i{display:block;height:100%;background:var(--ink);border-radius:1px}.pil.r i{background:var(--rosa)}.pil.c i{background:#4f8f6b}
+#top{position:fixed;top:0;right:0;transition:top .2s;z-index:18;display:flex;align-items:center;gap:6px;padding:10px 12px}
+#top button{display:flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:17px;background:var(--card);border:1px solid var(--ln);color:var(--ink);font-size:13px;font-weight:600;box-shadow:0 2px 10px #00000014}
+#top .pt{width:8px;height:8px;border-radius:50%;background:var(--mut);flex:none}
+#top .pt.on{background:#4f8f6b;box-shadow:0 0 0 3px #4f8f6b2e}
+#top .eng{padding:0;width:34px;justify-content:center}#top .eng svg{width:17px;height:17px}
+#top .pil{width:24px;height:12px;border-width:1.2px}#top .pil:after{height:4px;top:3px}
+body.demo #top{top:38px}
+.tit{padding-right:150px}.t.a{padding-right:118px}
 </style></head><body>
 
 <style>
@@ -73,6 +81,7 @@ h2{font-size:26px}h3{font-size:16px;font-weight:600}
 .cons .n{font-size:32px;flex:none}
 </style>
 
+<header id="top" aria-label="Estado del anillo"></header>
 <main class="app" id="app"></main>
 
 <style>
@@ -163,16 +172,16 @@ h2{font-size:26px}h3{font-size:16px;font-weight:600}
 </style>
 <nav class="nav" id="nav" aria-label="Secciones"></nav>
 <div id="es" hidden></div><div id="sc"></div><div id="to" role="status" aria-live="polite"></div>
-<script>if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())document.write('<script src="nativo.js?v=313"><\/script>');if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
-<script src="calculos.js?v=313"></script>
-<script src="ringconn.js?v=313"></script>
-<script src="anillo.js?v=313"></script>
-<script src="lab.js?v=313"></script>
-<script src="botica.js?v=313"></script>
-<script src="fichas.js?v=313"></script>
-<script src="datos.js?v=313"></script>
-<script src="cartas.js?v=313"></script>
-<script src="cofre.js?v=313"></script>
-<script src="escena.js?v=313"></script>
-<script src="app.js?v=313"></script>
+<script>if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())document.write('<script src="nativo.js?v=314"><\/script>');if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script src="calculos.js?v=314"></script>
+<script src="ringconn.js?v=314"></script>
+<script src="anillo.js?v=314"></script>
+<script src="lab.js?v=314"></script>
+<script src="botica.js?v=314"></script>
+<script src="fichas.js?v=314"></script>
+<script src="datos.js?v=314"></script>
+<script src="cartas.js?v=314"></script>
+<script src="cofre.js?v=314"></script>
+<script src="escena.js?v=314"></script>
+<script src="app.js?v=314"></script>
 </body></html>

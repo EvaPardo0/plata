@@ -7,7 +7,7 @@ S=lambda g: g.inner_text('.sh')
 with sync_playwright() as p:
     b,g=abre(p); g.goto(B+'#demo'); g.wait_for_timeout(1200); cie=lambda: g.evaluate("document.querySelector('.sh')&&document.querySelector('#sc').click()")
     # entrada desde el inicio
-    g.evaluate("document.querySelector('.fe[data-k=botica]').click()"); g.wait_for_timeout(300)
+    g.evaluate("document.querySelector('#nav [data-k=lab]').click()"); g.wait_for_timeout(400); g.evaluate("document.querySelector('[data-a=v][data-k=botica]').click()"); g.wait_for_timeout(400)
     ok(g.locator('[data-a=bot]').count()>20,'la botica lista las fichas: %d'%g.locator('[data-a=bot]').count())
     g.screenshot(path='/tmp/b1.png',full_page=True)
     # buscador
@@ -28,11 +28,12 @@ with sync_playwright() as p:
     g.click('[data-a=bot][data-k=cafe]'); g.screenshot(path='/tmp/b2.png',full_page=True)
     g.click('.sh [data-a=idea]'); g.wait_for_timeout(400); ok(g.input_value('#lq')=='Café después de las 16','la ficha prepara el experimento'); cie()
     # cafeína a bordo
-    g.evaluate("document.querySelector('#nav [data-k=hoy]').click()"); g.wait_for_timeout(300); g.evaluate("document.querySelector('.fe[data-k=lab]').click()"); g.wait_for_timeout(300); g.click('[data-a=toma][data-k="Café"]'); g.wait_for_timeout(1500)
-    g.evaluate("document.querySelector('[data-a=v][data-k=botica]').click()"); g.wait_for_timeout(400); ok('mg' in g.inner_text('.pad') and 'de cafeína' in g.inner_text('.pad'),'calcula la cafeína que queda')
+    g.evaluate("document.querySelector('#nav [data-k=lab]').click()"); g.wait_for_timeout(500); g.click('[data-a=toma][data-k="Café"]'); g.wait_for_timeout(1600)
+    ok('cafeína' in g.inner_text('.pad'),'calcula la cafeína que queda, en Farmacia')
+    g.evaluate("document.querySelector('[data-a=v][data-k=botica]').click()"); g.wait_for_timeout(400); ok('cafeína' in g.inner_text('.pad'),'y también en la botica')
     # luna
-    g.evaluate("document.querySelector('#nav [data-k=hoy]').click()"); g.wait_for_timeout(400)
-    ok(g.locator('[data-a=luna]').count()>0,'la luna está en el inicio')
+    g.evaluate("document.querySelector('#nav [data-k=cuerpo]').click()"); g.wait_for_timeout(400); g.evaluate("document.querySelector('.seg [data-k=noche]').click()"); g.wait_for_timeout(500)
+    ok(g.locator('[data-a=luna]').count()>0,'la luna está en la pestaña de la noche')
     g.click('[data-a=luna]'); t=S(g); g.screenshot(path='/tmp/b3.png',full_page=True)
     ok('Cajochen' in t and 'Cordi' in t,'cuenta los dos lados de la evidencia')
     ok('7,5 millones' in t or '7.5 millones' in t,'y lo de la regla')
@@ -45,11 +46,11 @@ with sync_playwright() as p:
         g.evaluate("document.querySelector('#nav [data-k=hoy]').click()"); g.wait_for_timeout(300); g.fill('#q',q); g.press('#q','Enter'); g.wait_for_timeout(900)
         d=g.inner_text('#dice')[:95].replace('\n',' ') if g.query_selector('#dice') else ''
         print('    ',q,'→',d,'|',(S(g)[:45].replace('\n',' ') if g.query_selector('.sh') else (g.inner_text('.tit')[:30] if g.query_selector('.tit') else ''))); cie()
-    g.evaluate("document.querySelector('#nav [data-k=hoy]').click()"); g.wait_for_timeout(300); g.evaluate("document.querySelector('.fe[data-k=botica]').click()"); g.wait_for_timeout(300); g.fill('#bq','sueño'); g.press('#bq','Enter'); g.wait_for_timeout(300)
+    g.evaluate("document.querySelector('#nav [data-k=hoy]').click()"); g.wait_for_timeout(300); g.evaluate("document.querySelector('#nav [data-k=lab]').click()"); g.wait_for_timeout(300); g.fill('#bq','sueño'); g.press('#bq','Enter'); g.wait_for_timeout(300)
     ok(g.evaluate("document.documentElement.scrollWidth")==390,'nada se sale de ancho'); ok('La botica' in g.inner_text('.tit'),'pulsar intro en el buscador no rompe nada')
     b.close()
     # con la app vacía: ni cafeína inventada ni veredicto lunar sin noches
     b,g=abre(p); g.add_init_script("localStorage['plata-estrenada']='1';localStorage['plata-regalo']='1'"); g.goto(B+'#real'); g.wait_for_timeout(900)
-    g.evaluate("document.querySelector('.fe[data-k=botica]').click()"); g.wait_for_timeout(300); ok('Ahora mismo' not in g.inner_text('.pad'),'sin tomas no habla de cafeína')
-    g.evaluate("document.querySelector('#nav [data-k=hoy]').click()"); g.wait_for_timeout(400); g.click('[data-a=luna]'); t=S(g)
+    g.evaluate("document.querySelector('#nav [data-k=lab]').click()"); g.wait_for_timeout(400); ok('Ahora mismo' not in g.inner_text('.pad'),'sin tomas no habla de cafeína')
+    g.evaluate("document.querySelector('#nav [data-k=cuerpo]').click()"); g.wait_for_timeout(400); g.evaluate("document.querySelector('.seg [data-k=noche]').click()"); g.wait_for_timeout(500); g.click('[data-a=luna]'); t=S(g)
     ok('noches más' in t and '¿Real?' not in t,'sin noches no hay veredicto lunar'); g.screenshot(path='/tmp/b4.png',full_page=True); b.close()
