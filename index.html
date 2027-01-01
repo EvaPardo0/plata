@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" data-p="joya"><head><meta charset="utf-8">
 <title>Plata</title>
-<meta name="claude:search" content="App de móvil para un anillo inteligente, con datos de ejemplo. Cada dato (pulso, estrés, variabilidad, sueño, temperatura, oxígeno, respiración) tiene su tarjeta, su gráfica y una ficha con qué es y entre qué valores suele estar. Apunta ánimo, síntomas y regla, ayuda con los nervios de un examen y tiene un laboratorio de experimentos personales. Tres diseños: anillo de piedras, luna y satén plateado.">
+<meta name="claude:search" content="App de móvil para un anillo inteligente, con datos de ejemplo. Cada dato (pulso, estrés, variabilidad, sueño, temperatura, oxígeno, respiración) tiene su tarjeta, su gráfica y una ficha con qué es y entre qué valores suele estar. Apunta ánimo, síntomas y regla, ayuda con los nervios de un examen tiene un laboratorio de experimentos personales, una botica de farmacognosia con fuentes (qué lleva cada planta, cómo actúa y qué le hace a cada dato) y calcula las fases de la luna para comparar sus propias noches con ellas. Tres diseños: anillo de piedras, luna y satén plateado.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="i/180.png"><link rel="icon" href="i/180.png"><meta name="apple-mobile-web-app-title" content="Plata">
 <style>
@@ -26,10 +26,18 @@ h2{font-size:26px}h3{font-size:16px;font-weight:600}
 .btn.g{background:var(--s2);color:var(--ink)}
 .sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:26px 2px 12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ev{flex:none;padding:5px 11px;border-radius:14px;background:var(--s2);font-size:13px;font-weight:600}.ev.a{background:#4f8f6b26;color:#2f6a4c}.ev.b{background:#c98a2b22;color:#8a5e16}.ev.c{background:#b85c6c22;color:#8e2a40}[data-p=luna] .ev.a{color:#8fd4b0}[data-p=luna] .ev.b{color:#e3b878}[data-p=luna] .ev.c{color:#f0a9b4}
+.ley i.a{background:#4f8f6b}.ley i.b{background:#c98a2b}.ley i.c{background:var(--rosa)}
+.lu{flex:none;width:30px;height:30px}.fl{display:inline-block;width:0;height:0;margin-right:8px;border:5px solid transparent}.fl.u{border-bottom:7px solid var(--rosa);margin-bottom:3px}.fl.d{border-top:7px solid var(--rosa);margin-top:3px}.fl.n{width:9px;height:2px;border:0;background:var(--mut);margin-bottom:4px}
+.qp .ln{display:block;width:100%;padding:7px 0;font-weight:500;color:var(--ink)}.qp .ln+.ln{border-top:1px solid var(--ln)}
 </style></head><body>
 
 <style>
 #dm{display:none}body.demo #dm{display:flex;max-width:480px;margin:auto;align-items:center;justify-content:space-between;gap:10px;padding:4px 16px;font-size:14px;color:var(--mut)}#dm button{min-height:44px;font-weight:600;color:var(--rosa)}body.est #dm,body.est .nav,body.est #app{display:none}
+.ev{flex:none;padding:5px 11px;border-radius:14px;background:var(--s2);font-size:13px;font-weight:600}.ev.a{background:#4f8f6b26;color:#2f6a4c}.ev.b{background:#c98a2b22;color:#8a5e16}.ev.c{background:#b85c6c22;color:#8e2a40}[data-p=luna] .ev.a{color:#8fd4b0}[data-p=luna] .ev.b{color:#e3b878}[data-p=luna] .ev.c{color:#f0a9b4}
+.ley i.a{background:#4f8f6b}.ley i.b{background:#c98a2b}.ley i.c{background:var(--rosa)}
+.lu{flex:none;width:30px;height:30px}.fl{display:inline-block;width:0;height:0;margin-right:8px;border:5px solid transparent}.fl.u{border-bottom:7px solid var(--rosa);margin-bottom:3px}.fl.d{border-top:7px solid var(--rosa);margin-top:3px}.fl.n{width:9px;height:2px;border:0;background:var(--mut);margin-bottom:4px}
+.qp .ln{display:block;width:100%;padding:7px 0;font-weight:500;color:var(--ink)}.qp .ln+.ln{border-top:1px solid var(--ln)}
 </style>
 <div id="dm"><span>Datos y cartas de ejemplo</span><button data-a="est" data-k="0">Ver el estreno</button></div>
 
@@ -63,6 +71,10 @@ h2{font-size:26px}h3{font-size:16px;font-weight:600}
 .duo .card{display:flex;flex-direction:column;margin:0;padding:16px}.duo .n{font-size:38px;display:block;margin:4px 0 0}.duo svg{display:block;width:100%;height:44px;margin-top:10px;overflow:visible}
 .cons{display:flex;gap:16px;align-items:center;margin-top:14px}
 .cons .n{font-size:32px;flex:none}
+.ev{flex:none;padding:5px 11px;border-radius:14px;background:var(--s2);font-size:13px;font-weight:600}.ev.a{background:#4f8f6b26;color:#2f6a4c}.ev.b{background:#c98a2b22;color:#8a5e16}.ev.c{background:#b85c6c22;color:#8e2a40}[data-p=luna] .ev.a{color:#8fd4b0}[data-p=luna] .ev.b{color:#e3b878}[data-p=luna] .ev.c{color:#f0a9b4}
+.ley i.a{background:#4f8f6b}.ley i.b{background:#c98a2b}.ley i.c{background:var(--rosa)}
+.lu{flex:none;width:30px;height:30px}.fl{display:inline-block;width:0;height:0;margin-right:8px;border:5px solid transparent}.fl.u{border-bottom:7px solid var(--rosa);margin-bottom:3px}.fl.d{border-top:7px solid var(--rosa);margin-top:3px}.fl.n{width:9px;height:2px;border:0;background:var(--mut);margin-bottom:4px}
+.qp .ln{display:block;width:100%;padding:7px 0;font-weight:500;color:var(--ink)}.qp .ln+.ln{border-top:1px solid var(--ln)}
 </style>
 
 <main class="app" id="app"></main>
@@ -152,18 +164,23 @@ h2{font-size:26px}h3{font-size:16px;font-weight:600}
 .labo+.card .dos,.gr+.m{margin-top:10px}.m+.dos{margin-top:14px}.rl{position:relative;padding:12px 0 14px;border-bottom:1px solid var(--ln)}.rl b{position:absolute;left:0;bottom:-2px;height:3px;border-radius:2px;background:var(--rosa)}
 .tb{width:100%;border-collapse:collapse;font-size:15px}.tb th,.tb td{text-align:right;padding:9px 4px;border-bottom:1px solid var(--ln)}.tb th{font-size:13px;font-weight:500;color:var(--mut)}.tb td:first-child{text-align:left}
 .abz{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#2a0b13e6;color:#FBF1EF;text-align:center;animation:up .3s}.abz svg{width:230px;height:230px;animation:la .95s ease-out infinite;filter:drop-shadow(0 16px 34px #0008)}.abz h2{font-size:32px;margin-top:20px}.abz p{margin-top:8px;color:#D9BDBD}
+.ev{flex:none;padding:5px 11px;border-radius:14px;background:var(--s2);font-size:13px;font-weight:600}.ev.a{background:#4f8f6b26;color:#2f6a4c}.ev.b{background:#c98a2b22;color:#8a5e16}.ev.c{background:#b85c6c22;color:#8e2a40}[data-p=luna] .ev.a{color:#8fd4b0}[data-p=luna] .ev.b{color:#e3b878}[data-p=luna] .ev.c{color:#f0a9b4}
+.ley i.a{background:#4f8f6b}.ley i.b{background:#c98a2b}.ley i.c{background:var(--rosa)}
+.lu{flex:none;width:30px;height:30px}.fl{display:inline-block;width:0;height:0;margin-right:8px;border:5px solid transparent}.fl.u{border-bottom:7px solid var(--rosa);margin-bottom:3px}.fl.d{border-top:7px solid var(--rosa);margin-top:3px}.fl.n{width:9px;height:2px;border:0;background:var(--mut);margin-bottom:4px}
+.qp .ln{display:block;width:100%;padding:7px 0;font-weight:500;color:var(--ink)}.qp .ln+.ln{border-top:1px solid var(--ln)}
 </style>
 <nav class="nav" id="nav" aria-label="Secciones"></nav>
 <div id="es" hidden></div><div id="sc"></div><div id="to" role="status" aria-live="polite"></div>
-<script>if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())document.write('<script src="nativo.js?v=310"><\/script>');if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
-<script src="calculos.js?v=310"></script>
-<script src="ringconn.js?v=310"></script>
-<script src="anillo.js?v=310"></script>
-<script src="lab.js?v=310"></script>
-<script src="fichas.js?v=310"></script>
-<script src="datos.js?v=310"></script>
-<script src="cartas.js?v=310"></script>
-<script src="cofre.js?v=310"></script>
-<script src="escena.js?v=310"></script>
-<script src="app.js?v=310"></script>
+<script>if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())document.write('<script src="nativo.js?v=311"><\/script>');if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script src="calculos.js?v=311"></script>
+<script src="ringconn.js?v=311"></script>
+<script src="anillo.js?v=311"></script>
+<script src="lab.js?v=311"></script>
+<script src="botica.js?v=311"></script>
+<script src="fichas.js?v=311"></script>
+<script src="datos.js?v=311"></script>
+<script src="cartas.js?v=311"></script>
+<script src="cofre.js?v=311"></script>
+<script src="escena.js?v=311"></script>
+<script src="app.js?v=311"></script>
 </body></html>
